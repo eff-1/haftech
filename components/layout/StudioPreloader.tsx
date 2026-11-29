@@ -112,41 +112,33 @@ export function StudioPreloader() {
     let cancelled = false;
     let exited = false;
     const startTime = performance.now();
-    const minDuration = 1650; // ~2 luminous logo pulses, enough to read the personalized greeting
-    const maxDuration = 3000; // Hard fail-safe cap — never stuck
+    const minDuration = 850; // Crisp, snappy welcome
+    const maxDuration = 1650; // Hard fail-safe cap — never feels sluggish
 
-    // 1. Verify window load complete
-    const windowLoaded =
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            window.addEventListener("load", () => resolve(), { once: true });
-          });
-
-    // 2. Verify custom web fonts are ready
+    // Verify ONLY critical above-the-fold assets (fonts + logo + hero frame 0 = ~28 KB)
+    // Never block on window.load so background images never stall first visit!
     const fontsReady = document.fonts
       ? document.fonts.ready.catch(() => undefined)
       : Promise.resolve();
 
-    // 3. Verify initial Hero WebP frames are fetched & decoded
-    const framePromises = Array.from({ length: 6 }, (_, i) => {
-      const src = `/media/hero-frames/frame_${String(i).padStart(3, "0")}.webp`;
-      return new Promise<void>((resolve) => {
-        const img = new window.Image();
-        img.onload = () => {
-          if (typeof img.decode === "function") {
-            img.decode().then(() => resolve()).catch(() => resolve());
-          } else {
-            resolve();
-          }
-        };
-        img.onerror = () => resolve();
-        img.src = src;
-      });
-    });
+    const criticalImages = ["/brand/haftech-logo.webp", "/media/hero-frames/frame_000.webp"].map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new window.Image();
+          img.onload = () => {
+            if (typeof img.decode === "function") {
+              img.decode().then(() => resolve()).catch(() => resolve());
+            } else {
+              resolve();
+            }
+          };
+          img.onerror = () => resolve();
+          img.src = src;
+        })
+    );
 
     let pageReady = false;
-    Promise.all([windowLoaded, fontsReady, ...framePromises]).then(() => {
+    Promise.all([fontsReady, ...criticalImages]).then(() => {
       pageReady = true;
     });
 

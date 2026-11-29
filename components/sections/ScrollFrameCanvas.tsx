@@ -3,10 +3,20 @@
 import React, { useEffect, useRef } from "react";
 
 export const HERO_FRAME_COUNT = 120;
+const FRAME_STRIDE = 3; // 40 evenly-spaced keyframes (~780 KB total instead of 2.53 MB / 120 requests)
 
 function frameUrl(index: number): string {
   const clamped = Math.max(0, Math.min(HERO_FRAME_COUNT - 1, index));
   return `/media/hero-frames/frame_${String(clamped).padStart(3, "0")}.webp`;
+}
+
+// Build ordered 40-frame keyframe list (0, 3, 6, ..., 117, 119)
+const KEYFRAME_INDICES: number[] = [];
+for (let i = 0; i < HERO_FRAME_COUNT; i += FRAME_STRIDE) {
+  KEYFRAME_INDICES.push(i);
+}
+if (KEYFRAME_INDICES[KEYFRAME_INDICES.length - 1] !== HERO_FRAME_COUNT - 1) {
+  KEYFRAME_INDICES.push(HERO_FRAME_COUNT - 1);
 }
 
 // Shared module-level frame cache so resizing / viewport switches never re-download frames
@@ -14,11 +24,11 @@ const globalImages: (HTMLImageElement | null)[] = new Array(HERO_FRAME_COUNT).fi
 const globalLoaded: boolean[] = new Array(HERO_FRAME_COUNT).fill(false);
 let loaderStarted = false;
 
-function startProgressiveFrameLoader(onFirstFrame?: () => void) {
+function startProgressiveFrameLoader(onAnyFrameLoaded?: () => void) {
   if (loaderStarted || typeof window === "undefined") return;
   loaderStarted = true;
 
-  // Priority queue: frame 0 first, then step anchors, then coarse stride 4, then fill-in frames
+  // Priority queue: frame 0 first, then the 4 story anchors, then remaining stride-3 keyframes
   const order: number[] = [];
   const seen = new Set<number>();
   const push = (idx: number) => {
@@ -30,33 +40,35 @@ function startProgressiveFrameLoader(onFirstFrame?: () => void) {
 
   push(0);
   [30, 60, 90, 119].forEach(push);
-  for (let i = 0; i < HERO_FRAME_COUNT; i += 4) push(i);
-  for (let i = 0; i < HERO_FRAME_COUNT; i += 2) push(i);
-  for (let i = 0; i < HERO_FRAME_COUNT; i++) push(i);
+  for (let i = 0; i < KEYFRAME_INDICES.length; i += 2) push(KEYFRAME_INDICES[i]);
+  for (let i = 0; i < KEYFRAME_INDICES.length; i++) push(KEYFRAME_INDICES[i]);
 
   let cursor = 0;
-  const CONCURRENCY = 6;
+  // Gentle concurrency = 2 so hero frames NEVER saturate browser connections or starve other page images
+  const CONCURRENCY = 2;
 
   const pump = () => {
-    while (cursor < order.length) {
-      const idx = order[cursor++];
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        globalImages[idx] = img;
-        globalLoaded[idx] = true;
-        if (idx === 0 && onFirstFrame) onFirstFrame();
-        pump();
-      };
-      img.onerror = () => {
-        pump();
-      };
-      img.src = frameUrl(idx);
-      break;
-    }
+    if (cursor >= order.length) return;
+    const idx = order[cursor++];
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      globalImages[idx] = img;
+      globalLoaded[idx] = true;
+      if (onAnyFrameLoaded) onAnyFrameLoaded();
+      pump();
+    };
+    img.onerror = () => {
+      pump();
+    };
+    img.src = frameUrl(idx);
   };
 
-  for (let k = 0; k < CONCURRENCY; k++) pump();
+  // Load frame 0 immediately, then yield 250ms before starting background keyframe stream
+  pump();
+  window.setTimeout(() => {
+    for (let k = 0; k < CONCURRENCY; k++) pump();
+  }, 250);
 }
 
 function findNearestLoaded(target: number): HTMLImageElement | null {
@@ -88,12 +100,13 @@ export function ScrollFrameCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: false });
+    // alpha: true so the canvas stays transparent (never paints a black box!) over the instant fallback <img>
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let disposed = false;
     let rafId = 0;
-    let lastDrawnIdx = -1;
+    let lastDrawnImg: HTMLImageElement | null = null;
     let displayedFrame = progressRef.current * (HERO_FRAME_COUNT - 1);
 
     const drawCover = (img: HTMLImageElement) => {
@@ -125,16 +138,21 @@ export function ScrollFrameCanvas({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
-      lastDrawnIdx = -1;
+      lastDrawnImg = null;
       const img = findNearestLoaded(Math.round(displayedFrame));
-      if (img) drawCover(img);
+      if (img) {
+        drawCover(img);
+        lastDrawnImg = img;
+      }
     };
 
     resize();
     startProgressiveFrameLoader(() => {
-      if (!disposed && lastDrawnIdx < 0 && globalImages[0]) {
-        drawCover(globalImages[0]);
-        lastDrawnIdx = 0;
+      if (disposed) return;
+      const img = findNearestLoaded(Math.round(displayedFrame));
+      if (img && img !== lastDrawnImg) {
+        drawCover(img);
+        lastDrawnImg = img;
       }
     });
 
@@ -149,7 +167,7 @@ export function ScrollFrameCanvas({
         Math.min(HERO_FRAME_COUNT - 1, progressRef.current * (HERO_FRAME_COUNT - 1))
       );
 
-      // Gentle frame damping so rapid wheel ticks feel silky, snapping cleanly when scroll stops
+      // Silky frame damping that snaps cleanly when scroll stops
       const diff = targetFrame - displayedFrame;
       if (Math.abs(diff) < 0.08) {
         displayedFrame = targetFrame;
@@ -158,12 +176,11 @@ export function ScrollFrameCanvas({
       }
 
       const frameIdx = Math.round(displayedFrame);
-      if (frameIdx !== lastDrawnIdx) {
-        const img = findNearestLoaded(frameIdx);
-        if (img) {
-          drawCover(img);
-          lastDrawnIdx = frameIdx;
-        }
+      const img = findNearestLoaded(frameIdx);
+      // Compare actual Image reference so newly arrived closer frames ALWAYS paint immediately
+      if (img && img !== lastDrawnImg) {
+        drawCover(img);
+        lastDrawnImg = img;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -179,13 +196,14 @@ export function ScrollFrameCanvas({
   }, [progressRef]);
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-[#151715] ${className}`}>
-      {/* Instant LCP fallback frame 0 before canvas first draw */}
+    <div className={`relative h-full w-full overflow-hidden bg-[var(--bg)] ${className}`}>
+      {/* Instant LCP fallback frame 0 visible immediately before canvas draws */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/media/hero-frames/frame_000.webp"
         alt=""
         aria-hidden="true"
+        fetchPriority="high"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
       <canvas
@@ -197,4 +215,3 @@ export function ScrollFrameCanvas({
     </div>
   );
 }
-

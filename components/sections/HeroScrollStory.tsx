@@ -21,18 +21,16 @@ function useHasMounted() {
 }
 
 type HeroShapeMode = "torn" | "blob";
-const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
 
-function subscribeShapeMode(callback: () => void) {
-  const id = window.setInterval(callback, 60_000);
-  return () => window.clearInterval(id);
+function subscribeShapeMode() {
+  return () => {};
 }
 
 function getClientShapeMode(): HeroShapeMode {
   const params = new URLSearchParams(window.location.search);
   const override = params.get("heroShape");
   if (override === "blob" || override === "torn") return override;
-  return Math.floor(Date.now() / THREE_HOURS_MS) % 2 === 0 ? "torn" : "blob";
+  return "torn";
 }
 
 function getServerShapeMode(): HeroShapeMode {

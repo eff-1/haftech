@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { getProject, getProjects, getAllProjectSlugs } from "@/lib/content";
+import { getProjectImage } from "@/lib/projectImages";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContributionMatrix } from "@/components/ui/ContributionMatrix";
@@ -103,13 +105,14 @@ export default async function ProjectDetailPage({
       {/* Hero preview frame */}
       <div className="my-8">
         <ImageMask aspectRatio="16 / 9" className="border border-line bg-surface">
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-            <p className="label">Interface Capture Pending</p>
-            <p className="text-xs text-[var(--text-2)] mt-1 max-w-md">
-              Wireframes, architecture schematics and production screenshots will be uploaded upon
-              milestone verification.
-            </p>
-          </div>
+          <Image
+            src={getProjectImage(project.slug, project.title).src}
+            alt={getProjectImage(project.slug, project.title).alt}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 90vw"
+            className="object-cover"
+          />
         </ImageMask>
       </div>
 

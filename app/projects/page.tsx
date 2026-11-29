@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { getProjects } from "@/lib/content";
+import { getProjectImage } from "@/lib/projectImages";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { ImageMask } from "@/components/motion/ImageMask";
@@ -66,9 +68,13 @@ export default function ProjectsPage() {
               >
                 <div className="lg:col-span-5">
                   <ImageMask aspectRatio="16 / 10" className="border border-line bg-surface">
-                    <div className="w-full h-full flex items-center justify-center">
-                      <p className="label">Screenshot pending</p>
-                    </div>
+                    <Image
+                      src={getProjectImage(p.slug, p.title).src}
+                      alt={getProjectImage(p.slug, p.title).alt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-cover"
+                    />
                   </ImageMask>
                 </div>
                 <div className="lg:col-span-7 flex flex-col justify-between">
