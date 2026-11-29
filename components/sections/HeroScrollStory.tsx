@@ -4,6 +4,12 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { HERO_STEPS, type HeroStoryStep } from "./HeroStoryData";
+import {
+  TORN_PAPER_OUTER,
+  TORN_PAPER_INNER,
+  ORGANIC_BLOB_PATH,
+} from "./HeroTornPaths";
+import { ScrollFrameCanvas } from "./ScrollFrameCanvas";
 
 const emptySubscribe = () => () => {};
 function useHasMounted() {
@@ -11,6 +17,33 @@ function useHasMounted() {
     emptySubscribe,
     () => true,
     () => false
+  );
+}
+
+type HeroShapeMode = "torn" | "blob";
+const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+
+function subscribeShapeMode(callback: () => void) {
+  const id = window.setInterval(callback, 60_000);
+  return () => window.clearInterval(id);
+}
+
+function getClientShapeMode(): HeroShapeMode {
+  const params = new URLSearchParams(window.location.search);
+  const override = params.get("heroShape");
+  if (override === "blob" || override === "torn") return override;
+  return Math.floor(Date.now() / THREE_HOURS_MS) % 2 === 0 ? "torn" : "blob";
+}
+
+function getServerShapeMode(): HeroShapeMode {
+  return "torn";
+}
+
+function useHeroShapeMode(): HeroShapeMode {
+  return useSyncExternalStore(
+    subscribeShapeMode,
+    getClientShapeMode,
+    getServerShapeMode
   );
 }
 
@@ -188,13 +221,12 @@ function MobileStoryBlock({
 
 function MobileStickyHero() {
   const runwayRef = useRef<HTMLDivElement | null>(null);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const mobileProgressRef = useRef(0);
   const textLayerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [stepIdx, setStepIdx] = useState(0);
   const stepIdxRef = useRef(0);
-  const [failed, setFailed] = useState<Record<number, boolean>>({});
 
-  // Native scroll-linked step & subtle continuous kinetic text drift (0 re-renders per scroll frame)
+  // Native scroll-linked progress driving both the 120-frame canvas scrub & kinetic text drift
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(min-width: 1024px)").matches) return;
@@ -207,6 +239,7 @@ function MobileStickyHero() {
       const rect = runway.getBoundingClientRect();
       const scrollable = Math.max(1, rect.height - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      mobileProgressRef.current = progress;
 
       const segmentSize = 1 / HERO_STEPS.length;
       const next = Math.min(
@@ -214,7 +247,7 @@ function MobileStickyHero() {
         Math.floor(progress * (HERO_STEPS.length - 0.01))
       );
 
-      // Continuous micro-parallax drift within each step's scroll slice so text moves WITH the video
+      // Continuous micro-parallax drift within each step's scroll slice so text moves WITH the frames
       const localP = Math.max(0, Math.min(1, (progress - next * segmentSize) / segmentSize));
       const driftY = (0.5 - localP) * 18;
       const activeEl = textLayerRefs.current[next];
@@ -241,51 +274,6 @@ function MobileStickyHero() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  // Play ONLY active & next video on mobile; pause others
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(min-width: 1024px)").matches) return;
-
-    HERO_STEPS.forEach((step, idx) => {
-      const vid = videoRefs.current[idx];
-      if (!vid) return;
-      const shouldPlay = idx === stepIdx || idx === stepIdx + 1;
-      if (shouldPlay) {
-        if (!vid.getAttribute("src")) {
-          vid.setAttribute("src", step.videoSrc);
-          vid.load();
-        }
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
-    });
-  }, [stepIdx]);
-
-  // Pause all mobile videos when hero runway leaves viewport
-  useEffect(() => {
-    const runway = runwayRef.current;
-    if (!runway || typeof IntersectionObserver === "undefined") return;
-
-    const vids = videoRefs.current;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0].isIntersecting) {
-          vids.forEach((v) => v?.pause());
-        } else {
-          const cur = stepIdxRef.current;
-          vids[cur]?.play().catch(() => {});
-        }
-      },
-      { threshold: 0.02 }
-    );
-    observer.observe(runway);
-    return () => {
-      observer.disconnect();
-      vids.forEach((v) => v?.pause());
     };
   }, []);
 
@@ -324,48 +312,12 @@ function MobileStickyHero() {
   return (
     <div ref={runwayRef} className="block lg:hidden relative h-[260svh] w-full">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#121412] text-[#f1efe8]">
-        {/* Full-Bleed Stacked 4 Video Background — Top Completely Free */}
+        {/* Full-Bleed Scroll-Scrubbed 120-Frame Sequence — Moves Only When You Scroll */}
         <div className="absolute inset-0 z-0">
-          {HERO_STEPS.map((step, idx) => {
-            const isActive = idx === stepIdx;
-            return (
-              <div
-                key={step.num}
-                className="absolute inset-0 h-full w-full"
-                style={{
-                  opacity: isActive ? 1 : 0,
-                  transform: isActive ? "scale(1)" : "scale(1.06)",
-                  transition: "opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  zIndex: isActive ? 2 : 1,
-                }}
-              >
-                {failed[idx] ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={step.posterSrc}
-                    alt={step.posterAlt}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <video
-                    ref={(el) => {
-                      videoRefs.current[idx] = el;
-                    }}
-                    src={idx === 0 ? step.videoSrc : undefined}
-                    poster={step.posterSrc}
-                    muted
-                    loop
-                    playsInline
-                    autoPlay={idx === 0}
-                    preload={idx === 0 ? "metadata" : "none"}
-                    onError={() => setFailed((prev) => ({ ...prev, [idx]: true }))}
-                    className="h-full w-full object-cover"
-                    aria-label={step.posterAlt}
-                  />
-                )}
-              </div>
-            );
-          })}
+          <ScrollFrameCanvas
+            progressRef={mobileProgressRef}
+            ariaLabel={(HERO_STEPS[stepIdx] || HERO_STEPS[0]).posterAlt}
+          />
 
           {/* Balanced Cinematic Vignette Scrim (keeps text >= 8:1 readable at every position) */}
           <div
@@ -509,44 +461,19 @@ export function HeroScrollStory() {
   const prefersReducedMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const mounted = useHasMounted();
-  const [failedVideos, setFailedVideos] = useState<Record<number, boolean>>({});
+  const shapeMode = useHeroShapeMode();
+  const isBlob = shapeMode === "blob";
 
   const desktopPinRef = useRef<HTMLDivElement | null>(null);
+  const desktopProgressRef = useRef(0);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const videoLayerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const videoElRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const ctaRef = useRef<HTMLDivElement | null>(null);
-  const borderArchRef = useRef<SVGPathElement | null>(null);
   const monolithScrollRef = useRef<HTMLDivElement | null>(null);
   const monolithTiltRef = useRef<HTMLDivElement | null>(null);
   const rightStageRef = useRef<HTMLDivElement | null>(null);
   const activeStepRef = useRef(0);
 
-  // Desktop: play ONLY active and next video; pause all others; lazy-load videos 2–4
-  useEffect(() => {
-    if (!mounted || prefersReducedMotion) return;
-    if (typeof window === "undefined" || !window.matchMedia("(min-width: 1024px)").matches) {
-      return;
-    }
-
-    HERO_STEPS.forEach((step, idx) => {
-      const vid = videoElRefs.current[idx];
-      if (!vid) return;
-
-      const shouldBeActive = idx === activeStep || idx === activeStep + 1;
-      if (shouldBeActive) {
-        if (!vid.getAttribute("src")) {
-          vid.setAttribute("src", step.videoSrc);
-          vid.load();
-        }
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
-    });
-  }, [activeStep, mounted, prefersReducedMotion]);
-
-  // Desktop GSAP + ScrollTrigger pinned 4-step split-screen story
+  // Desktop GSAP + ScrollTrigger pinned 4-step split-screen story (scroll drives both text + 120-frame canvas)
   useEffect(() => {
     if (!mounted || prefersReducedMotion) return;
     if (typeof window === "undefined") return;
@@ -566,21 +493,6 @@ export function HeroScrollStory() {
         mm = matchMedia;
 
         matchMedia.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-          // Draw the floating 3D wire-arch halo stroke once on load
-          if (borderArchRef.current) {
-            const len = borderArchRef.current.getTotalLength();
-            gsap.set(borderArchRef.current, {
-              strokeDasharray: len,
-              strokeDashoffset: len,
-            });
-            gsap.to(borderArchRef.current, {
-              strokeDashoffset: 0,
-              duration: 1.25,
-              ease: "power2.out",
-              delay: 0.12,
-            });
-          }
-
           // Initial sculptural 3D angle for Step 01 (angled gently toward the headline)
           const MONOLITH_POSES = [
             { rotateY: -11, rotateX: 4, rotateZ: -0.6, scale: 0.99 },
@@ -635,41 +547,22 @@ export function HeroScrollStory() {
             }
           });
 
-          // Initialize video layers 1..3 clipped below; layer 0 visible
-          videoLayerRefs.current.forEach((layerEl, idx) => {
-            if (!layerEl) return;
-            if (idx === 0) {
-              gsap.set(layerEl, {
-                opacity: 1,
-                clipPath: "inset(0% 0% 0% 0%)",
-                scale: 1,
-                zIndex: 1,
-              });
-            } else {
-              gsap.set(layerEl, {
-                opacity: 0,
-                clipPath: "inset(100% 0% 0% 0%)",
-                scale: 1.05,
-                zIndex: idx + 1,
-              });
-            }
-          });
-
           if (ctaRef.current) {
             gsap.set(ctaRef.current, { autoAlpha: 0, y: 16 });
           }
 
-          // Single scrubbed GSAP timeline across all 4 steps
+          // Single scrubbed GSAP timeline across all 4 steps (syncs text, 3D posture, and 120-frame canvas)
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: pinEl,
               start: "top top",
-              end: "+=300%",
+              end: "+=320%",
               pin: true,
-              scrub: 0.65,
+              scrub: 0.55,
               anticipatePin: 1,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
+                desktopProgressRef.current = self.progress;
                 const nextIdx = Math.min(
                   HERO_STEPS.length - 1,
                   Math.floor(self.progress * (HERO_STEPS.length - 0.01))
@@ -685,9 +578,8 @@ export function HeroScrollStory() {
           for (let i = 0; i < HERO_STEPS.length - 1; i++) {
             const outSlide = slideRefs.current[i];
             const inSlide = slideRefs.current[i + 1];
-            const inVideo = videoLayerRefs.current[i + 1];
 
-            if (!outSlide || !inSlide || !inVideo) continue;
+            if (!outSlide || !inSlide) continue;
 
             const outLines = outSlide.querySelectorAll("[data-hero-line]");
             const outSupport = outSlide.querySelector("[data-hero-support]");
@@ -721,7 +613,7 @@ export function HeroScrollStory() {
             }
             tl.set(outSlide, { autoAlpha: 0, zIndex: 1 }, `${label}+=0.45`);
 
-            // Right 3D monolith shifts sculptural camera angle + video crossfades with clip-path & scale
+            // Right 3D monolith shifts sculptural camera angle cleanly with the scrubbed video frames
             if (monolithScrollRef.current) {
               tl.to(
                 monolithScrollRef.current,
@@ -733,17 +625,6 @@ export function HeroScrollStory() {
                 `${label}+=0.04`
               );
             }
-            tl.to(
-              inVideo,
-              {
-                opacity: 1,
-                clipPath: "inset(0% 0% 0% 0%)",
-                scale: 1,
-                duration: 0.6,
-                ease: "power2.inOut",
-              },
-              `${label}+=0.08`
-            );
 
             // Incoming text slides up line by line from behind overflow masks
             tl.set(inSlide, { autoAlpha: 1, zIndex: 2 }, `${label}+=0.28`);
@@ -784,11 +665,9 @@ export function HeroScrollStory() {
       }
     );
 
-    const videoSnapshot = videoElRefs.current;
     return () => {
       cancelled = true;
       if (mm) mm.revert();
-      videoSnapshot.forEach((v) => v?.pause());
     };
   }, [mounted, prefersReducedMotion]);
 
@@ -930,15 +809,30 @@ export function HeroScrollStory() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN (~55% -> 7 cols): Sculptural 3D Arched Architectural Portal */}
+            {/* RIGHT COLUMN (~58% -> 7 cols): Large 3D Sculpted Preview (Alternates Torn Paper / Organic Blob every 3h) */}
             <div
               ref={rightStageRef}
-              className="col-span-7 flex items-center justify-center py-4 px-2 xl:px-6"
+              className="col-span-7 flex items-center justify-center py-2 px-0 xl:px-2"
               style={{ perspective: "1450px" }}
             >
+              {/* Responsive SVG ClipPaths for Torn Paper & Organic Blob */}
+              <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+                <defs>
+                  <clipPath id="torn-paper-outer" clipPathUnits="objectBoundingBox">
+                    <path d={TORN_PAPER_OUTER} />
+                  </clipPath>
+                  <clipPath id="torn-paper-inner" clipPathUnits="objectBoundingBox">
+                    <path d={TORN_PAPER_INNER} />
+                  </clipPath>
+                  <clipPath id="hero-organic-blob" clipPathUnits="objectBoundingBox">
+                    <path d={ORGANIC_BLOB_PATH} />
+                  </clipPath>
+                </defs>
+              </svg>
+
               <div
                 ref={monolithScrollRef}
-                className="relative w-full max-w-[680px] will-change-transform"
+                className="relative w-full max-w-[820px] will-change-transform"
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <div
@@ -946,123 +840,95 @@ export function HeroScrollStory() {
                   className="relative w-full will-change-transform"
                   style={{ transformStyle: "preserve-3d" }}
                 >
-                  {/* DEPTH LAYER -1 (-52px): Architectural Backplate Silhouette & Soft Ground Shadow */}
+                  {/* DEPTH LAYER -1 (-42px): Whisper-Soft Under-Sheet Silhouette */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-t-[200px] rounded-b-[22px] border border-[var(--line)] bg-[#e6e3d9]/75"
+                    className="pointer-events-none absolute inset-0"
                     style={{
-                      transform: "translate3d(18px, 22px, -52px)",
-                      boxShadow: "0 44px 90px -24px rgba(24, 28, 32, 0.28)",
-                    }}
-                  />
-
-                  {/* DEPTH LAYER 0 (0px): Main Sculpted Arched Glass Video Monolith */}
-                  <div
-                    className="relative aspect-[4/3.1] max-h-[68vh] w-full overflow-hidden rounded-t-[196px] rounded-b-[20px] border border-[#20221f]/20 bg-[#151715]"
-                    style={{
-                      boxShadow:
-                        "0 30px 70px -18px rgba(20, 22, 19, 0.38), inset 0 1px 0 rgba(255,255,255,0.28)",
+                      transform: isBlob
+                        ? "translate3d(16px, 18px, -42px) scale(0.99)"
+                        : "translate3d(12px, 14px, -42px) rotateZ(0.9deg)",
+                      filter: "drop-shadow(0 16px 26px rgba(24, 26, 22, 0.08))",
+                      opacity: 0.65,
                     }}
                   >
-                    {/* Stacked 4-Layer HD Video Window */}
-                    {HERO_STEPS.map((step, idx) => {
-                      const failed = !!failedVideos[idx];
-                      return (
-                        <div
-                          key={step.num}
-                          ref={(el) => {
-                            videoLayerRefs.current[idx] = el;
-                          }}
-                          className="absolute inset-0 h-full w-full will-change-transform"
-                          style={{
-                            opacity: idx === 0 ? 1 : 0,
-                            zIndex: idx + 1,
-                          }}
-                        >
-                          {failed ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={step.posterSrc}
-                              alt={step.posterAlt}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <video
-                              ref={(el) => {
-                                videoElRefs.current[idx] = el;
-                              }}
-                              src={idx === 0 ? step.videoSrc : undefined}
-                              poster={step.posterSrc}
-                              muted
-                              loop
-                              playsInline
-                              autoPlay={idx === 0}
-                              preload={idx === 0 ? "metadata" : "none"}
-                              onError={() =>
-                                setFailedVideos((prev) => ({ ...prev, [idx]: true }))
-                              }
-                              className="h-full w-full object-cover"
-                              aria-label={step.posterAlt}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-
-                    {/* Subtle Architectural Specular Arch Sheen */}
                     <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-20 rounded-t-[196px] rounded-b-[20px]"
+                      className="h-full w-full bg-[#eae7de]"
                       style={{
-                        background:
-                          "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.0) 36%, rgba(16,18,16,0.22) 100%)",
+                        clipPath: isBlob
+                          ? "url(#hero-organic-blob)"
+                          : "url(#torn-paper-outer)",
                       }}
                     />
                   </div>
 
-                  {/* DEPTH LAYER +1 (+30px): Floating Precision Wire-Arch Contour (Self-Drawing SVG) */}
-                  <svg
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-3 z-30 h-[calc(100%+24px)] w-[calc(100%+24px)] overflow-visible"
-                    viewBox="0 0 680 530"
-                    preserveAspectRatio="none"
-                    style={{ transform: "translateZ(30px)" }}
-                  >
-                    <path
-                      ref={borderArchRef}
-                      d="M 24 522 L 656 522 Q 672 522 672 506 L 672 210 C 672 95 575 8 340 8 C 105 8 8 95 8 210 L 8 506 Q 8 522 24 522 Z"
-                      fill="none"
-                      stroke="#38536F"
-                      strokeOpacity="0.52"
-                      strokeWidth="1.25"
-                    />
-                  </svg>
-
-                  {/* DEPTH LAYER +2 (+56px): Floating 3D Glassmorphic Studio Badges */}
+                  {/* DEPTH LAYER 0 (0px): Main 3D Video Window Fading Seamlessly Into Page Ivory */}
                   <div
-                    className="pointer-events-none absolute -top-2 right-5 z-40 flex items-center gap-2 rounded-full border border-[#d9d7cf] bg-[#faf9f5]/95 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest backdrop-blur-sm"
+                    className={`relative ${
+                      isBlob ? "aspect-[16/12.5]" : "aspect-[16/11]"
+                    } max-h-[76vh] w-full`}
                     style={{
-                      color: "#38536F",
-                      transform: "translateZ(56px)",
-                      boxShadow: "0 14px 30px -8px rgba(20,22,19,0.22)",
+                      filter:
+                        "drop-shadow(0 18px 34px rgba(22, 24, 20, 0.12)) drop-shadow(0 3px 8px rgba(22, 24, 20, 0.07))",
                     }}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#38536F]" />
-                    <span>{currentStep.tabLabel}</span>
-                  </div>
+                    {/* Outer Rim Matched to Page Background (#f1efe8) */}
+                    <div
+                      className="relative h-full w-full bg-[var(--bg)]"
+                      style={{
+                        clipPath: isBlob
+                          ? "url(#hero-organic-blob)"
+                          : "url(#torn-paper-outer)",
+                      }}
+                    >
+                      {/* Inner Scroll-Scrubbed 120-Frame Sequence Surface */}
+                      <div
+                        className="relative h-full w-full overflow-hidden bg-[var(--bg)]"
+                        style={{
+                          clipPath: isBlob
+                            ? "url(#hero-organic-blob)"
+                            : "url(#torn-paper-inner)",
+                        }}
+                      >
+                        <ScrollFrameCanvas
+                          progressRef={desktopProgressRef}
+                          ariaLabel={currentStep.posterAlt}
+                        />
 
-                  <div
-                    className="pointer-events-none absolute -bottom-3 left-6 z-40 flex items-center gap-2.5 rounded-full border border-white/15 bg-[#181a18]/92 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-[#f1efe8] backdrop-blur-sm"
-                    style={{
-                      transform: "translateZ(56px)",
-                      boxShadow: "0 18px 34px -10px rgba(0,0,0,0.45)",
-                    }}
-                  >
-                    <span className="text-[#9db5cf] font-semibold">
-                      {currentStep.num}
-                    </span>
-                    <span className="h-3 w-px bg-white/20" />
-                    <span>HAFTECH // STUDIO</span>
+                        {/* Soft Multi-Layer Edge Feather Melting Into Page Ivory (#f1efe8) */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 z-20"
+                          style={{
+                            background: isBlob
+                              ? "radial-gradient(ellipse 72% 72% at 50% 50%, rgba(241,239,232,0) 56%, rgba(241,239,232,0.45) 84%, rgba(241,239,232,0.92) 100%)"
+                              : "radial-gradient(ellipse 76% 74% at 50% 50%, rgba(241,239,232,0) 54%, rgba(241,239,232,0.52) 82%, rgba(241,239,232,0.96) 100%)",
+                            boxShadow: isBlob
+                              ? "inset 0 0 32px 10px var(--bg)"
+                              : "inset 0 0 42px 14px var(--bg), inset 0 0 18px 6px var(--bg)",
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Crisp Organic Blob Fine Hairline Contour (Blob mode only) */}
+                    {isBlob && (
+                      <svg
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible"
+                        viewBox="0 0 1 1"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d={ORGANIC_BLOB_PATH}
+                          fill="none"
+                          stroke="#20221f"
+                          strokeOpacity="0.45"
+                          strokeWidth="1.25"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                    )}
                   </div>
                 </div>
               </div>

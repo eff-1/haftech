@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 
 const CAPABILITY_ROWS = [
@@ -80,49 +79,10 @@ const CAPABILITY_ROWS = [
 
 export function Capabilities() {
   const [openSlug, setOpenSlug] = useState<string | null>("web-apps");
-  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const reducedMotion = useReducedMotion();
 
   const toggle = (slug: string) => {
     setOpenSlug((prev) => (prev === slug ? null : slug));
   };
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    let rafId: number;
-
-    const handleScroll = () => {
-      const vCenter = window.innerHeight * 0.5;
-
-      rowRefs.current.forEach((el) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        // Only dim when section is actively scrolled through
-        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-
-        const elCenter = rect.top + rect.height * 0.5;
-        const dist = Math.abs(elCenter - vCenter);
-
-        const factor = Math.min(1, dist / (window.innerHeight * 0.4));
-        const opacity = 1 - factor * 0.55;
-
-        el.style.opacity = `${opacity}`;
-      });
-    };
-
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(handleScroll);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [reducedMotion]);
 
   return (
     <section className="relative border-b border-line bg-[var(--bg)] py-16 sm:py-24" aria-labelledby="capabilities-h2">
@@ -156,17 +116,15 @@ export function Capabilities() {
 
         {/* 7 Large Typographic Rows (Boska, step-5) */}
         <div className="divide-y divide-line border-b border-line">
-          {CAPABILITY_ROWS.map((row, idx) => {
+          {CAPABILITY_ROWS.map((row) => {
             const isOpen = openSlug === row.slug;
 
             return (
               <div
                 key={row.slug}
-                ref={(el) => {
-                  rowRefs.current[idx] = el;
-                }}
-                className="group transition-opacity duration-300 py-2"
-                style={{ opacity: 1 }}
+                className={`group transition-colors duration-200 py-2 ${
+                  isOpen ? "bg-surface/40" : ""
+                }`}
               >
                 <button
                   type="button"

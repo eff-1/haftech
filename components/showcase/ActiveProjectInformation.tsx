@@ -10,79 +10,131 @@ interface ActiveProjectInformationProps {
   project: ShowcaseProject;
 }
 
-export function ActiveProjectInformation({ project }: ActiveProjectInformationProps) {
+/**
+ * Top Header above the 3D Orbit Cylinder:
+ * Displays the color-tinted sector pill (e.g., 01 · E-Commerce & Streetwear)
+ * and the flagship case title (e.g., Deen Drip) centered right above the orbit.
+ */
+export function ActiveProjectHeader({ project }: ActiveProjectInformationProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const transition = prefersReducedMotion
     ? { duration: 0 }
-    : { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const };
+    : { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
     <div
       className="relative z-10 w-full max-w-3xl mx-auto text-center px-4"
-      role="region"
       aria-live="polite"
-      aria-label={`Active project: ${project.name}`}
     >
-      {/* Minimal Scroll / Drag cue directly beneath the curved cylinder */}
-      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#9a9c98] mb-4 sm:mb-6">
-        <span className="hidden lg:inline">Scroll</span>
-        <span className="lg:hidden">Drag or Tap</span>
-      </p>
-
       <AnimatePresence mode="wait">
         <motion.div
           key={project.id}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
           transition={transition}
           className="flex flex-col items-center"
         >
-          {/* Oversized Centered Editorial Serif Title (Boska) */}
+          {/* Architectural Chamfered Corner-Cut Sector Tag (no capsule, no dots) */}
+          <div
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 mb-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.15em] font-semibold"
+            style={{
+              color: project.accent,
+              backgroundColor: "var(--surface)",
+              borderLeft: `2px solid ${project.accent}`,
+              borderRight: `2px solid ${project.accent}`,
+              clipPath:
+                "polygon(9px 0%, 100% 0%, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0% 100%, 0% 9px)",
+              boxShadow: `0 1px 10px ${project.accent}18`,
+            }}
+          >
+            <span className="opacity-70">{project.num}</span>
+            <span className="h-3 w-px bg-current opacity-30" aria-hidden="true" />
+            <span>{project.sector}</span>
+          </div>
+
+          {/* Representative Case Title (Boska Editorial Serif) */}
           <h3
-            className="text-[#f1efe8]"
+            className="text-[var(--text)]"
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: "clamp(2.5rem, 6.2vw, 4.75rem)",
-              fontWeight: 400,
+              fontSize: "clamp(2.1rem, 4.6vw, 3.6rem)",
+              fontWeight: 500,
               lineHeight: 1.0,
               letterSpacing: "-0.02em",
             }}
           >
             {project.name}
           </h3>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
 
-          {/* Clean centered subtitle */}
-          <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-[#b3b5b0] max-w-xl leading-relaxed font-light">
+/**
+ * Bottom Info underneath the 3D Orbit Cylinder:
+ * Displays the concise About description, year/category, and action links.
+ */
+export function ActiveProjectInformation({ project }: ActiveProjectInformationProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const };
+
+  return (
+    <div
+      className="relative z-10 w-full max-w-2xl mx-auto text-center px-4"
+      role="region"
+      aria-label={`About ${project.name}`}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={project.id}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+          transition={transition}
+          className="flex flex-col items-center"
+        >
+          {/* Clean centered description */}
+          <p className="text-sm sm:text-base text-[var(--text)] max-w-xl leading-relaxed">
             {project.description}
           </p>
 
           {/* Subtle metadata & understated CTA row */}
-          <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[#9a9c98]">
-              {project.num} / {project.year} · {project.categories[0]}
+          <div className="mt-3.5 sm:mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-2)] font-medium">
+              {project.year} / {project.categories[0]}
             </span>
 
-            <Link
-              href={project.href}
-              prefetch={false}
-              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider border-b border-[#f1efe8]/40 pb-0.5 hover:border-[#f1efe8] transition-colors focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-              style={{ color: "#f1efe8", minHeight: 36 }}
-            >
-              <span>Explore Project</span>
-              <span aria-hidden="true">↗</span>
-            </Link>
+            {project.href && (
+              <Link
+                href={project.href}
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider border-b border-[var(--text)]/45 pb-0.5 hover:border-[var(--text)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+                style={{ color: "var(--text)", minHeight: 34 }}
+              >
+                <span>Explore Case</span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            )}
 
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider border-b border-transparent hover:border-[#93c5fd] pb-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-                style={{ color: "#93c5fd", minHeight: 36 }}
+                className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider border-b pb-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+                style={{
+                  color: project.accent,
+                  borderColor: `${project.accent}60`,
+                  minHeight: 34,
+                }}
               >
-                <span>Live Site</span>
+                <span>Visit {project.domainLabel}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             )}

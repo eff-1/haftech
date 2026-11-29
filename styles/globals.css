@@ -184,6 +184,42 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
+/* Cinema / Edge-Lighting gentle vertical sweep for 3D Orbit Stage */
+@keyframes orbit-edge-sweep {
+  0%, 100% {
+    transform: translateY(-18%) scaleY(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(18%) scaleY(1.08);
+    opacity: 0.95;
+  }
+}
+
+.orbit-edge-beam {
+  animation: orbit-edge-sweep 5.2s ease-in-out infinite;
+}
+
+.orbit-edge-beam-alt {
+  animation: orbit-edge-sweep 5.2s ease-in-out infinite reverse;
+}
+
+/* Preloader Logo Luminous Glow Pulse (2-3 gentle breathes while loading) */
+@keyframes logo-glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 0px rgba(52, 76, 104, 0));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(52, 76, 104, 0.42));
+    transform: scale(1.025);
+  }
+}
+
+.preloader-logo-glow {
+  animation: logo-glow-pulse 0.85s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .nav-link::after { transition: none !important; }

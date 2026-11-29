@@ -57,7 +57,7 @@ export function BuildLineRail() {
     return (
       <div
         ref={railRef}
-        className="pointer-events-none fixed top-0 left-3 sm:left-6 lg:left-8 bottom-0 z-40 w-[1.5px] bg-[var(--ht-blue)] opacity-0 transition-opacity duration-300"
+        className="pointer-events-none fixed top-0 left-3 sm:left-6 lg:left-8 bottom-0 z-20 w-[1.5px] bg-[var(--ht-blue)] opacity-0 transition-opacity duration-300"
         aria-hidden="true"
       />
     );
@@ -66,7 +66,7 @@ export function BuildLineRail() {
   return (
     <div
       ref={railRef}
-      className="pointer-events-none fixed top-0 left-1.5 sm:left-4 lg:left-8 bottom-0 z-40 w-[2px] opacity-0 transition-opacity duration-300"
+      className="pointer-events-none fixed top-0 left-1.5 sm:left-4 lg:left-8 bottom-0 z-20 w-[2px] opacity-0 transition-opacity duration-300"
       aria-hidden="true"
     >
       {/* Background guide rail track */}

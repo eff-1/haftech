@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { layersCaption } from "@/content/copy";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 
@@ -335,65 +335,69 @@ export function ArchitectureExplorer() {
     setIsManualInspection(true);
   };
 
-  const rowHeight = 44;
+  const progressPct = steps.length > 1 ? (currentStepIdx / (steps.length - 1)) * 100 : 100;
 
   return (
-    <div className="border border-[#26262b] bg-[#161619] p-4 sm:p-6 lg:p-8 rounded-xs text-[#f1efe8]">
-      {/* Top Control Strip */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#26262b] pb-6">
+    <div className="relative border border-line bg-[var(--surface)] p-4 sm:p-6 lg:p-8 text-[var(--text)] shadow-xs">
+      {/* Subtle Corner Registration Marks */}
+      <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-[var(--ht-blue)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-[var(--ht-blue)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-[var(--ht-blue)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-[var(--ht-blue)]" />
+
+      {/* Top Workbench Header & Scenario Switcher */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#60a5fa] font-semibold">
-              Interactive System Model
-            </span>
-            <span className="font-mono text-[10px] text-[#a09fa6] border border-[#2e2e36] px-1.5 py-0.5 rounded-xs">
-              LIVE SIMULATION
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-[var(--ht-blue)]" aria-hidden="true" />
+            <span className="font-mono text-xs uppercase tracking-widest text-[var(--ht-blue)] font-bold">
+              Interactive System Blueprint
             </span>
           </div>
-          <p className="text-sm text-[#a09fa6] mt-1">
-            Typically deployed across 8 integrated architectural tiers.
+          <p className="text-sm text-[var(--text-2)] mt-1">
+            {scenario.summary}
           </p>
         </div>
 
-        {/* Scenario Toggle Buttons */}
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Request trace scenarios">
-          <span className="font-mono text-xs text-[#a09fa6] mr-1 hidden sm:inline">Scenario:</span>
-          {SCENARIOS.map((sc, i) => (
-            <button
-              key={sc.id}
-              type="button"
-              role="tab"
-              aria-selected={i === selectedScenarioIdx}
-              onClick={() => handleScenarioChange(i)}
-              className="font-mono text-xs px-3.5 py-2 rounded-xs border transition-all cursor-pointer flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-              style={{
-                borderColor: i === selectedScenarioIdx ? "#3b82f6" : "#2e2e36",
-                backgroundColor: i === selectedScenarioIdx ? "rgba(37,99,235,0.2)" : "#1c1c22",
-                color: i === selectedScenarioIdx ? "#93c5fd" : "#a09fa6",
-                minHeight: 40,
-              }}
-            >
-              <span
-                className="w-1.5 h-1.5 rounded-full"
+        {/* Segmented Scenario Tabs */}
+        <div
+          className="inline-flex items-center border border-line bg-[var(--bg)] p-1 self-start lg:self-auto"
+          role="tablist"
+          aria-label="Request trace scenarios"
+        >
+          {SCENARIOS.map((sc, i) => {
+            const active = i === selectedScenarioIdx;
+            return (
+              <button
+                key={sc.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleScenarioChange(i)}
+                className="font-mono text-xs px-4 py-2 transition-colors cursor-pointer flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
                 style={{
-                  backgroundColor: i === selectedScenarioIdx ? "#60a5fa" : "#a09fa6",
+                  backgroundColor: active ? "var(--ht-blue)" : "transparent",
+                  color: active ? "var(--ht-ivory)" : "var(--text-2)",
+                  fontWeight: active ? 600 : 500,
+                  minHeight: 38,
                 }}
-              />
-              {sc.name}
-            </button>
-          ))}
+              >
+                {sc.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Playback Controls & Progress Slider */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4 py-3 px-4 bg-[#121215] border border-[#26262b] rounded-xs">
-        <div className="flex items-center gap-2">
+      {/* Unified Playback Controls & Step Progress Strip */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4 py-3 px-4 bg-[var(--bg)] border border-line">
+        <div className="flex flex-wrap items-center gap-2">
           {!prefersReducedMotion && (
             <button
               type="button"
               onClick={handlePlayToggle}
-              className="flex items-center gap-1.5 font-mono text-xs font-semibold px-4 py-2 rounded-xs border border-[#3b82f6] bg-[#2563eb] text-white hover:bg-blue-600 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-              style={{ minHeight: 40 }}
+              className="flex items-center gap-2 font-mono text-xs font-semibold px-4 py-2 border border-[var(--ht-blue)] bg-[var(--ht-blue)] text-[var(--ht-ivory)] hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+              style={{ minHeight: 38 }}
               aria-label={isPlaying ? "Pause trace animation" : "Play trace animation"}
             >
               <span>{isPlaying ? "⏸" : "▶"}</span>
@@ -404,8 +408,8 @@ export function ArchitectureExplorer() {
           <button
             type="button"
             onClick={handleStepForward}
-            className="font-mono text-xs px-3.5 py-2 rounded-xs border border-[#33333b] bg-[#1a1a20] text-[#f1efe8] hover:border-[#444450] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-            style={{ minHeight: 40 }}
+            className="font-mono text-xs font-medium px-3.5 py-2 border border-line bg-[var(--surface)] text-[var(--text)] hover:border-[var(--ht-blue)] hover:text-[var(--ht-blue)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+            style={{ minHeight: 38 }}
             aria-label="Advance to next step in trace"
           >
             Step →
@@ -414,183 +418,114 @@ export function ArchitectureExplorer() {
           <button
             type="button"
             onClick={handleReset}
-            className="font-mono text-xs px-3 py-2 text-[#a09fa6] hover:text-[#f1efe8] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
-            style={{ minHeight: 40 }}
+            className="font-mono text-xs px-3 py-2 text-[var(--text-2)] hover:text-[var(--text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+            style={{ minHeight: 38 }}
             aria-label="Reset trace to first step"
           >
             Reset
           </button>
         </div>
 
-        {/* Step Scrubber & Counter */}
+        {/* Clean Step Counter + Scrubber Bar */}
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <span className="font-mono text-xs text-[#a09fa6] whitespace-nowrap">
-            Step {currentStepIdx + 1} of {steps.length}
+          <span className="font-mono text-xs font-semibold text-[var(--text)] whitespace-nowrap">
+            {String(currentStepIdx + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={steps.length - 1}
-            value={currentStepIdx}
-            onChange={(e) => {
-              setIsPlaying(false);
-              setIsManualInspection(false);
-              setCurrentStepIdx(Number(e.target.value));
-            }}
-            className="w-28 sm:w-36 h-1.5 bg-[#26262b] rounded-lg appearance-none cursor-pointer accent-[#3b82f6]"
-            aria-label="Scrub through request trace steps"
-          />
+          <div className="relative flex-1 sm:w-36 h-1.5 bg-line overflow-hidden">
+            <div
+              className="h-full bg-[var(--ht-blue)] transition-all duration-300"
+              style={{ width: `${Math.max(12, progressPct)}%` }}
+            />
+          </div>
         </div>
       </div>
 
       {/* Main 2-Column Architectural Stage */}
-      <div className="mt-6 grid gap-8 lg:grid-cols-12 items-start">
-        {/* Left: Interactive SVG Architectural Stack */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
+        {/* Left: Crisp Responsive 8-Tier Stack with Live Signal Rail */}
         <div className="lg:col-span-7">
-          <div className="flex items-center justify-between mb-3 text-xs font-mono text-[#a09fa6]">
-            <span>SYSTEM ARCHITECTURE (8 TIERS)</span>
-            <span>TAP TIER TO INSPECT</span>
+          <div className="flex items-center justify-between mb-3 font-mono text-[11px] uppercase tracking-wider text-[var(--text-2)]">
+            <span className="font-semibold text-[var(--text)]">System Stack · 08 Tiers</span>
+            <span>Select any tier to inspect</span>
           </div>
 
-          <svg
-            viewBox={`0 0 460 ${ARCHITECTURE_LAYERS.length * rowHeight + 10}`}
-            role="img"
-            aria-label="Architectural stack showing 8 software tiers. Interactive trace routes through active tiers."
-            className="w-full h-auto select-none"
-          >
-            {/* Architectural Left Rail Guideline */}
-            <line
-              x1="24"
-              y1="18"
-              x2="24"
-              y2={ARCHITECTURE_LAYERS.length * rowHeight - 20}
-              stroke="#26262b"
-              strokeWidth="2"
-              strokeDasharray="4 4"
+          <div className="relative pl-6 sm:pl-7 space-y-2">
+            {/* Vertical Signal Bus Rail */}
+            <div
+              className="pointer-events-none absolute left-2 top-3 bottom-3 w-[2px] bg-line"
+              aria-hidden="true"
             />
-
-            {/* Active Trace Line Segment from Layer 0 to Current */}
-            <line
-              x1="24"
-              y1="18"
-              x2="24"
-              y2={4 + activeLayerIdx * rowHeight + 18}
-              stroke="#3b82f6"
-              strokeWidth="2"
-              className={prefersReducedMotion ? "" : "transition-all duration-300"}
+            <div
+              className="pointer-events-none absolute left-2 top-3 w-[2px] bg-[var(--ht-blue)] transition-all duration-300"
+              style={{
+                height: `calc(${(activeLayerIdx / (ARCHITECTURE_LAYERS.length - 1)) * 100}% - 12px)`,
+              }}
+              aria-hidden="true"
             />
 
             {ARCHITECTURE_LAYERS.map((layer, i) => {
               const isActive = activeLayerIdx === i;
-              const y = 4 + i * rowHeight;
 
               return (
-                <g
-                  key={layer.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isActive}
-                  aria-label={`${layer.num} ${layer.name}: ${layer.role}`}
-                  onClick={() => handleLayerClick(i)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleLayerClick(i);
-                    }
-                  }}
-                  className="cursor-pointer focus:outline-none"
-                  style={{
-                    opacity: !isManualInspection && !isActive ? 0.45 : 1,
-                    transition: prefersReducedMotion ? "none" : "opacity 0.25s ease-in-out",
-                  }}
-                >
-                  {/* Tier Box */}
-                  <rect
-                    x="48"
-                    y={y}
-                    width="408"
-                    height={rowHeight - 6}
-                    fill={isActive ? "rgba(37,99,235,0.2)" : "#1a1a1f"}
-                    stroke={isActive ? "#3b82f6" : "#2a2a32"}
-                    strokeWidth={isActive ? "1.75" : "1"}
-                    rx="2"
-                    className={prefersReducedMotion ? "" : "transition-colors duration-200"}
-                  />
-
-                  {/* Connection Node */}
-                  <circle
-                    cx="24"
-                    cy={y + (rowHeight - 6) / 2}
-                    r={isActive ? "5" : "2.5"}
-                    fill={isActive ? "#3b82f6" : "#484852"}
-                    stroke={isActive ? "#f1efe8" : "transparent"}
-                    strokeWidth="1.5"
-                    className={prefersReducedMotion ? "" : "transition-all duration-200"}
-                  />
-
-                  {/* Horizontal Connection Arm */}
-                  <line
-                    x1="24"
-                    y1={y + (rowHeight - 6) / 2}
-                    x2="48"
-                    y2={y + (rowHeight - 6) / 2}
-                    stroke={isActive ? "#3b82f6" : "#2e2e36"}
-                    strokeWidth="1"
-                  />
-
-                  {/* Numeral + Layer Name */}
-                  <text
-                    x="62"
-                    y={y + 24}
-                    fill={isActive ? "#f1efe8" : "#d1d0db"}
+                <div key={layer.id} className="relative">
+                  {/* Bus Node Dot */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-[22px] sm:-left-[26px] top-1/2 -translate-y-1/2 rounded-full transition-all duration-200"
                     style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                      fontWeight: isActive ? 600 : 500,
-                      letterSpacing: "0.04em",
-                      textTransform: "uppercase",
+                      width: isActive ? 12 : 7,
+                      height: isActive ? 12 : 7,
+                      marginLeft: isActive ? -2.5 : 0,
+                      backgroundColor: isActive ? "var(--ht-blue)" : "var(--ht-border-strong)",
+                      boxShadow: isActive ? "0 0 0 3px rgba(52, 76, 104, 0.2)" : "none",
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleLayerClick(i)}
+                    className="w-full text-left flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 border transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+                    style={{
+                      borderColor: isActive ? "var(--ht-blue)" : "var(--line)",
+                      backgroundColor: isActive ? "rgba(52, 76, 104, 0.08)" : "var(--bg)",
+                      boxShadow: isActive ? "inset 3px 0 0 var(--ht-blue)" : "none",
                     }}
                   >
-                    {layer.num} {layer.name}
-                  </text>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="font-mono text-xs font-bold shrink-0"
+                        style={{ color: isActive ? "var(--ht-blue)" : "var(--text-2)" }}
+                      >
+                        {layer.num}
+                      </span>
+                      <span
+                        className="font-mono text-xs sm:text-[13px] uppercase tracking-wide truncate"
+                        style={{
+                          color: "var(--text)",
+                          fontWeight: isActive ? 700 : 500,
+                        }}
+                      >
+                        {layer.name}
+                      </span>
+                    </div>
 
-                  {/* Role descriptor badge on desktop */}
-                  <text
-                    x="442"
-                    y={y + 24}
-                    textAnchor="end"
-                    fill={isActive ? "#93c5fd" : "#a09fa6"}
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 11,
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {layer.role}
-                  </text>
-                </g>
+                    <span
+                      className="hidden sm:inline font-mono text-[11px] uppercase tracking-wide shrink-0"
+                      style={{ color: isActive ? "var(--ht-blue)" : "var(--text-2)" }}
+                    >
+                      {layer.role}
+                    </span>
+                  </button>
+                </div>
               );
             })}
-
-            {/* Glowing Traveling Packet Node */}
-            <circle
-              cx="24"
-              cy={4 + activeLayerIdx * rowHeight + (rowHeight - 6) / 2}
-              r="7"
-              fill="#3b82f6"
-              stroke="#ffffff"
-              strokeWidth="2"
-              className={prefersReducedMotion ? "" : "transition-all duration-300"}
-              style={{
-                filter: "drop-shadow(0 0 6px rgba(59,130,246,0.85))",
-              }}
-            />
-          </svg>
+          </div>
         </div>
 
-        {/* Right: Live Trace Step & Inspection Panel */}
+        {/* Right: Editorial Specification & Live Trace Dossier */}
         <div
-          className="lg:col-span-5 border border-[#26262b] bg-[#141417] p-5 sm:p-6 rounded-xs"
+          className="lg:col-span-5 border border-line bg-[var(--bg)] p-5 sm:p-6 border-t-2 border-t-[var(--ht-blue)]"
           role="region"
           aria-live="polite"
           aria-label={
@@ -600,11 +535,13 @@ export function ArchitectureExplorer() {
           }
         >
           {/* Header Strip */}
-          <div className="flex items-center justify-between border-b border-[#26262b] pb-3">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#60a5fa] font-semibold">
-              {isManualInspection ? "Tier Specification" : `Step 0${currentStepIdx + 1} / 0${steps.length}`}
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <span className="font-mono text-xs uppercase tracking-wider text-[var(--ht-blue)] font-bold">
+              {isManualInspection
+                ? `Tier ${activeLayer.num} Spec`
+                : `Step ${String(currentStepIdx + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`}
             </span>
-            <span className="font-mono text-[10px] text-[#a09fa6] border border-[#2c2c32] px-2 py-0.5 rounded-xs uppercase">
+            <span className="font-mono text-[10px] font-semibold text-[var(--text-2)] border border-line bg-[var(--surface)] px-2 py-0.5 uppercase">
               {isManualInspection ? "Manual Inspection" : scenario.name}
             </span>
           </div>
@@ -613,42 +550,47 @@ export function ArchitectureExplorer() {
             /* ACTIVE TRACE STEP VIEW */
             <div>
               <div className="mt-4">
-                <span className="font-mono text-xs text-[#a09fa6] uppercase">
-                  Location: Tier {activeLayer.num} · {activeLayer.name}
+                <span className="font-mono text-[11px] text-[var(--text-2)] uppercase">
+                  Tier {activeLayer.num} · {activeLayer.name}
                 </span>
                 <h3
-                  className="mt-1 text-xl sm:text-2xl text-[#f1efe8]"
+                  className="mt-1 text-xl sm:text-2xl text-[var(--text)]"
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontWeight: 500,
+                    fontWeight: 600,
+                    lineHeight: 1.12,
                   }}
                 >
                   {currentStep.stepTitle}
                 </h3>
               </div>
 
-              {/* Action Description */}
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#a09fa6] uppercase">Execution Details</p>
-                <p className="mt-1.5 text-sm text-[#d1d0db] leading-relaxed">
+              {/* Execution Details */}
+              <div className="mt-4 border-t border-line pt-3.5">
+                <p className="font-mono text-[11px] text-[var(--text-2)] uppercase font-semibold">
+                  Execution Details
+                </p>
+                <p className="mt-1.5 text-sm text-[var(--text)] leading-relaxed">
                   {currentStep.action}
                 </p>
               </div>
 
-              {/* Business Impact Note */}
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#60a5fa] uppercase font-semibold">Business Guarantee</p>
-                <p className="mt-1.5 text-sm text-[#d1d0db] leading-relaxed">
+              {/* Business Guarantee Callout */}
+              <div className="mt-4 border-l-2 border-[var(--ht-blue)] bg-[var(--surface)] px-3.5 py-3">
+                <p className="font-mono text-[11px] text-[var(--ht-blue)] uppercase font-bold">
+                  Business Guarantee
+                </p>
+                <p className="mt-1 text-sm text-[var(--text)] leading-relaxed">
                   {currentStep.businessImpact}
                 </p>
               </div>
 
               {/* Wire Protocol / Packet Annotation */}
-              <div className="mt-4 bg-[#1a1a20] border border-[#2a2a32] p-2.5 rounded-xs">
-                <span className="font-mono text-[10px] text-[#a09fa6] uppercase block">
+              <div className="mt-4 bg-[var(--surface)] border border-line p-3">
+                <span className="font-mono text-[10px] text-[var(--text-2)] uppercase block">
                   Wire Annotation
                 </span>
-                <code className="font-mono text-xs text-[#93c5fd] mt-1 block break-all">
+                <code className="font-mono text-xs text-[var(--ht-blue)] font-semibold mt-1 block break-all">
                   {currentStep.annotation}
                 </code>
               </div>
@@ -657,43 +599,50 @@ export function ArchitectureExplorer() {
             /* MANUAL TIER DEEP DIVE */
             <div>
               <div className="mt-4">
-                <span className="font-mono text-xs text-[#a09fa6] uppercase">
+                <span className="font-mono text-[11px] text-[var(--text-2)] uppercase">
                   Tier {activeLayer.num} · {activeLayer.role}
                 </span>
                 <h3
-                  className="mt-1 text-xl sm:text-2xl text-[#f1efe8]"
+                  className="mt-1 text-xl sm:text-2xl text-[var(--text)]"
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontWeight: 500,
+                    fontWeight: 600,
+                    lineHeight: 1.12,
                   }}
                 >
                   {activeLayer.name}
                 </h3>
               </div>
 
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#60a5fa] uppercase font-semibold">Architectural Guarantee</p>
-                <p className="mt-1.5 text-sm text-[#d1d0db] leading-relaxed font-medium">
+              <div className="mt-4 border-l-2 border-[var(--ht-blue)] bg-[var(--surface)] px-3.5 py-3">
+                <p className="font-mono text-[11px] text-[var(--ht-blue)] uppercase font-bold">
+                  Architectural Guarantee
+                </p>
+                <p className="mt-1 text-sm text-[var(--text)] leading-relaxed font-medium">
                   {activeLayer.guarantee}
                 </p>
               </div>
 
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#a09fa6] uppercase">Core Responsibilities</p>
-                <ul className="mt-2 space-y-1.5 text-sm text-[#d1d0db] pl-4 list-disc">
+              <div className="mt-4 border-t border-line pt-3.5">
+                <p className="font-mono text-[11px] text-[var(--text-2)] uppercase font-semibold">
+                  Core Responsibilities
+                </p>
+                <ul className="mt-2 space-y-1.5 text-sm text-[var(--text)] pl-4 list-disc">
                   {activeLayer.responsibilities.map((r) => (
                     <li key={r}>{r}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#a09fa6] uppercase">Verified Technology Stack</p>
+              <div className="mt-4 border-t border-line pt-3.5">
+                <p className="font-mono text-[11px] text-[var(--text-2)] uppercase font-semibold">
+                  Verified Technology Stack
+                </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeLayer.technologies.map((t) => (
                     <span
                       key={t}
-                      className="font-mono text-[11px] bg-[#1d1d24] border border-[#2c2c34] text-[#d1d0db] px-2 py-0.5 rounded-xs"
+                      className="font-mono text-[11px] bg-[var(--surface)] border border-line text-[var(--text)] px-2.5 py-1"
                     >
                       {t}
                     </span>
@@ -701,9 +650,11 @@ export function ArchitectureExplorer() {
                 </div>
               </div>
 
-              <div className="mt-4 border-t border-[#26262b] pt-3">
-                <p className="font-mono text-[11px] text-[#f87171] uppercase font-semibold">Guarded Failure Mode</p>
-                <p className="mt-1 text-xs text-[#d1d0db] leading-relaxed">
+              <div className="mt-4 border-t border-line pt-3.5">
+                <p className="font-mono text-[11px] text-[#9a3412] uppercase font-bold">
+                  Guarded Failure Mode
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-2)] leading-relaxed">
                   {activeLayer.failureModes}
                 </p>
               </div>
@@ -712,8 +663,8 @@ export function ArchitectureExplorer() {
         </div>
       </div>
 
-      {/* Mandatory Caption per doc 05 §04 */}
-      <p className="font-mono mt-6 text-xs text-[#a09fa6]">{layersCaption}</p>
+      {/* Mandatory Caption */}
+      <p className="font-mono mt-6 text-xs text-[var(--text-2)]">{layersCaption}</p>
     </div>
   );
 }

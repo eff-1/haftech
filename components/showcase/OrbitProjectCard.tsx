@@ -109,7 +109,7 @@ export const OrbitProjectCard = forwardRef<HTMLDivElement, OrbitProjectCardProps
             {isActive && (
               <div className="absolute bottom-3.5 right-3.5 z-10">
                 <Link
-                  href={project.href}
+                  href={project.href ?? project.liveUrl ?? "/work"}
                   prefetch={false}
                   className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider bg-[#111115]/90 border border-white/20 px-3 py-1.5 rounded-xs backdrop-blur-xs transition-all duration-300 hover:border-white/50 hover:bg-[#1a1a22] focus-visible:outline-2 focus-visible:outline-[#60a5fa]"
                   style={{ color: "#f1efe8", minHeight: 36 }}

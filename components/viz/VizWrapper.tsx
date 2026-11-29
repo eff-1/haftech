@@ -16,81 +16,49 @@ const FALLBACK_LAYERS = [
 ];
 
 function StaticFallback() {
-  const h = 42;
   return (
-    <div className="border border-[#26262b] bg-[#161619] p-4 sm:p-6 lg:p-8 rounded-xs text-[#f1efe8]">
-      <div className="border-b border-[#26262b] pb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="relative border border-line bg-[var(--surface)] p-5 sm:p-6 lg:p-8 text-[var(--text)] shadow-xs">
+      <div className="border-b border-line pb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-[#60a5fa]">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--ht-blue)] font-semibold">
             Interactive System Model
           </span>
-          <p className="text-sm text-[#a09fa6] mt-1">
+          <p className="text-sm text-[var(--text-2)] mt-1">
             Loading architectural runtime explorer...
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-[#a09fa6] border border-[#2c2c32] px-3 py-1.5 rounded-xs">
-            ▶ Trace a request
-          </span>
-        </div>
+        <span className="font-mono text-xs text-[var(--ht-ivory)] bg-[var(--ht-blue)] px-3.5 py-2">
+          ▶ Trace a request
+        </span>
       </div>
-      <div className="mt-6 grid gap-8 lg:grid-cols-12 items-start">
-        <svg
-          className="lg:col-span-7 w-full h-auto"
-          viewBox={`0 0 460 ${FALLBACK_LAYERS.length * h + 8}`}
-          role="img"
-          aria-label="Eight stacked layers of software architecture, from user interface to external integrations."
-        >
-          {FALLBACK_LAYERS.map((l, i) => (
-            <g key={l.name}>
-              <rect
-                x="48"
-                y={4 + i * h}
-                width="408"
-                height={h - 6}
-                fill="#1f1f24"
-                stroke="#2e2e36"
-                strokeWidth="1"
-                rx="2"
-              />
-              <text
-                x="62"
-                y={4 + i * h + 24}
-                fill="#f1efe8"
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 12,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                }}
-              >
-                {l.num} {l.name}
-              </text>
-              <text
-                x="440"
-                y={4 + i * h + 24}
-                textAnchor="end"
-                fill="#a09fa6"
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 11,
-                  textTransform: "uppercase",
-                }}
-              >
+      <div className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-7 space-y-2">
+          {FALLBACK_LAYERS.map((l) => (
+            <div
+              key={l.name}
+              className="flex items-center justify-between border border-line bg-[var(--bg)]/60 px-4 py-2.5"
+            >
+              <span className="font-mono text-xs uppercase tracking-wider text-[var(--text)] font-medium">
+                <span className="text-[var(--ht-blue)] mr-2">{l.num}</span>
+                {l.name}
+              </span>
+              <span className="hidden sm:inline font-mono text-[11px] uppercase text-[var(--text-2)]">
                 {l.role}
-              </text>
-            </g>
+              </span>
+            </div>
           ))}
-        </svg>
-        <div className="lg:col-span-5 border border-[#26262b] bg-[#1a1a1f] p-5 rounded-xs">
-          <span className="font-mono text-xs text-[#a09fa6] uppercase">Tier 01 · Presentation & Client State</span>
-          <h3 className="font-display text-xl text-[#f1efe8] mt-2">User Interface</h3>
-          <p className="text-sm text-[#a09fa6] mt-3">
+        </div>
+        <div className="lg:col-span-5 border border-line bg-[var(--bg)]/60 p-5">
+          <span className="font-mono text-xs text-[var(--ht-blue)] uppercase font-semibold">
+            Tier 01 · Presentation & Client State
+          </span>
+          <h3 className="font-display text-xl text-[var(--text)] mt-2">User Interface</h3>
+          <p className="text-sm text-[var(--text-2)] mt-3">
             Semantic HTML, accessible ARIA patterns, and client state orchestration.
           </p>
         </div>
       </div>
-      <p className="font-mono mt-6 text-xs text-[#a09fa6]">{layersCaption}</p>
+      <p className="font-mono mt-6 text-xs text-[var(--text-2)]">{layersCaption}</p>
     </div>
   );
 }

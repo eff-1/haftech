@@ -464,3 +464,4 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
     </>
   );
 }
+

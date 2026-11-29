@@ -4,6 +4,108 @@ import React, { useEffect, useRef, useState } from "react";
 import type { ShowcaseProject } from "./showcaseData";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function paintRoundedCardCanvas(
+  canvas: HTMLCanvasElement,
+  accent: string,
+  img?: HTMLImageElement
+) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const pad = 10;
+  const cardW = w - pad * 2;
+  const cardH = h - pad * 2;
+  const cornerRadius = 64; // Smooth Apple-like rounded corners
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft studio drop shadow around rounded card
+  ctx.save();
+  drawRoundedRectPath(ctx, pad, pad, cardW, cardH, cornerRadius);
+  ctx.fillStyle = "#e8e5dc";
+  ctx.fill();
+  ctx.restore();
+
+  // Clip to rounded silhouette & draw cover image
+  ctx.save();
+  drawRoundedRectPath(ctx, pad, pad, cardW, cardH, cornerRadius);
+  ctx.clip();
+
+  if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const imgAspect = img.naturalWidth / img.naturalHeight;
+    const cardAspect = cardW / cardH;
+    let drawW = cardW;
+    let drawH = cardH;
+    let offsetX = pad;
+    let offsetY = pad;
+
+    if (imgAspect > cardAspect) {
+      drawW = cardH * imgAspect;
+      offsetX = pad - (drawW - cardW) / 2;
+    } else {
+      drawH = cardW / imgAspect;
+      offsetY = pad - (drawH - cardH) / 2;
+    }
+
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+    // Subtle top glass sheen for Apple-style tactile depth
+    const sheen = ctx.createLinearGradient(pad, pad, pad, pad + cardH * 0.38);
+    sheen.addColorStop(0, "rgba(255,255,255,0.16)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(pad, pad, cardW, cardH * 0.38);
+  } else {
+    const grad = ctx.createLinearGradient(pad, pad, pad + cardW, pad + cardH);
+    grad.addColorStop(0, "#ece9e0");
+    grad.addColorStop(1, `${accent}26`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(pad, pad, cardW, cardH);
+  }
+  ctx.restore();
+
+  // Luminous accent-tinted cinema rim + inner glass specular hairline
+  ctx.save();
+  drawRoundedRectPath(ctx, pad + 1.5, pad + 1.5, cardW - 3, cardH - 3, cornerRadius - 1.5);
+  ctx.strokeStyle = "rgba(255,255,255,0.62)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  drawRoundedRectPath(ctx, pad, pad, cardW, cardH, cornerRadius);
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 14;
+  ctx.strokeStyle = `${accent}7a`;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
 interface CurvedCylinderStageProps {
   projects: ShowcaseProject[];
   angleRef: React.MutableRefObject<number>;
@@ -81,12 +183,12 @@ export function CurvedCylinderStage({
           const isPortrait = w < 768 || aspect < 1.05;
           return {
             aspect,
-            fov: isPortrait ? 40 : 32,
-            camY: isPortrait ? 0.34 : 0.42,
-            camZ: isPortrait ? 11.4 : 10.2,
+            fov: isPortrait ? 41 : 33,
+            camY: isPortrait ? 0.6 : 0.54,
+            camZ: isPortrait ? 11.3 : 9.85,
             lookY: -0.04,
             radius: isPortrait ? 4.35 : 5.3,
-            panelHeight: isPortrait ? 2.15 : 2.55,
+            panelHeight: isPortrait ? 2.28 : 2.66,
           };
         };
 
@@ -102,7 +204,6 @@ export function CurvedCylinderStage({
         const angleStep = (Math.PI * 2) / total;
         const panelArc = angleStep * 0.78; // 22% open gap between curved panels
 
-        const textureLoader = new THREE.TextureLoader();
         const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
         const meshes: InstanceType<typeof THREE.Mesh>[] = [];
@@ -119,11 +220,25 @@ export function CurvedCylinderStage({
         );
 
         projects.forEach((project, idx) => {
-          const tex = textureLoader.load(project.image);
+          const cardCanvas = document.createElement("canvas");
+          cardCanvas.width = 1024;
+          cardCanvas.height = 640;
+          paintRoundedCardCanvas(cardCanvas, project.accent);
+
+          const tex = new THREE.CanvasTexture(cardCanvas);
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.anisotropy = maxAniso;
           tex.minFilter = THREE.LinearMipmapLinearFilter;
           tex.magFilter = THREE.LinearFilter;
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            if (disposed) return;
+            paintRoundedCardCanvas(cardCanvas, project.accent, img);
+            tex.needsUpdate = true;
+          };
+          img.src = project.image;
 
           const mat = new THREE.MeshBasicMaterial({
             map: tex,
@@ -136,7 +251,7 @@ export function CurvedCylinderStage({
 
           const mesh = new THREE.Mesh(sharedGeo, mat);
           mesh.rotation.y = idx * angleStep;
-          mesh.userData = { projectIndex: idx };
+          mesh.userData = { projectIndex: idx, baseAngle: idx * angleStep };
           ringGroup.add(mesh);
           meshes.push(mesh);
         });
@@ -146,7 +261,9 @@ export function CurvedCylinderStage({
         const pointer = new THREE.Vector2();
         let isDragging = false;
         let dragMoved = false;
+        let dragAxis: "none" | "x" | "y" = "none";
         let startX = 0;
+        let startY = 0;
         let lastX = 0;
 
         const domEl = renderer.domElement;
@@ -155,21 +272,32 @@ export function CurvedCylinderStage({
           if (e.button !== 0 && e.pointerType === "mouse") return;
           isDragging = true;
           dragMoved = false;
+          dragAxis = "none";
           startX = e.clientX;
+          startY = e.clientY;
           lastX = e.clientX;
         };
 
         const onPointerMove = (e: PointerEvent) => {
           if (!isDragging) return;
+          const totalDx = Math.abs(e.clientX - startX);
+          const totalDy = Math.abs(e.clientY - startY);
+
+          if (dragAxis === "none" && (totalDx > 7 || totalDy > 7)) {
+            dragAxis = totalDx >= totalDy ? "x" : "y";
+          }
+
+          // Let vertical touch scrolling pass through naturally without fighting horizontal drag
+          if (dragAxis !== "x") {
+            lastX = e.clientX;
+            return;
+          }
+
           const dx = e.clientX - lastX;
           lastX = e.clientX;
-          if (Math.abs(e.clientX - startX) > 6) {
-            dragMoved = true;
-          }
-          if (dragMoved) {
-            const sensitivity = window.innerWidth < 768 ? 0.0068 : 0.0042;
-            onDragDeltaRef.current(-dx * sensitivity);
-          }
+          dragMoved = true;
+          const sensitivity = window.innerWidth < 768 ? 0.0062 : 0.0042;
+          onDragDeltaRef.current(-dx * sensitivity);
         };
 
         const onPointerUp = (e: PointerEvent) => {
@@ -237,10 +365,10 @@ export function CurvedCylinderStage({
 
         let displayedAngle = angleRef.current;
         const brightColor = new THREE.Color(0xffffff);
-        const dimColor = new THREE.Color(0x888b92);
+        const dimColor = new THREE.Color(0xc5c1b8);
         const tempColor = new THREE.Color();
 
-        const renderFrame = () => {
+        const renderFrame = (now: number) => {
           if (disposed) return;
           if (!isVisible) {
             rafId = 0;
@@ -260,16 +388,35 @@ export function CurvedCylinderStage({
           // Subtle cinematic roll when spinning fast
           ringGroup.rotation.z = prefersReducedMotion
             ? 0
-            : Math.max(-0.025, Math.min(0.025, -velocity * 0.04));
+            : Math.max(-0.028, Math.min(0.028, -velocity * 0.045));
 
-          // Subtle depth shading so front curved panel shines while back panels recede softly
+          const breath = prefersReducedMotion ? 0 : Math.sin(now * 0.0022) * 0.032;
+
+          // Cohesive 360° orbit ring: keep neighboring & back panels clearly visible
+          // while giving the centered active panel a subtle, refined pop
           for (let i = 0; i < total; i++) {
-            const relAngle = i * angleStep - displayedAngle;
-            const facing = (Math.cos(relAngle) + 1) * 0.5; // 1 = front, 0 = back
-            const shade = 0.25 + 0.75 * Math.pow(facing, 0.9);
+            const baseAngle = i * angleStep;
+            const relAngle = baseAngle - displayedAngle;
+            const cosRel = Math.cos(relAngle);
+            const facing = (cosRel + 1) * 0.5; // 1 = front, 0 = back
+            const focus = Math.pow(Math.max(0, cosRel), 3.0);
+
+            const popScale = prefersReducedMotion ? 1 : 0.98 + focus * 0.055;
+            const radialPush = prefersReducedMotion ? 0 : focus * 0.12;
+            const liftY = prefersReducedMotion ? 0 : focus * 0.06 + breath * focus;
+
+            const mesh = meshes[i];
+            mesh.scale.set(popScale, popScale, popScale);
+            mesh.position.set(
+              Math.sin(baseAngle) * radialPush,
+              liftY,
+              Math.cos(baseAngle) * radialPush
+            );
+
+            const shade = 0.52 + 0.48 * Math.pow(facing, 0.85);
             tempColor.copy(dimColor).lerp(brightColor, shade);
             materials[i].color.copy(tempColor);
-            materials[i].opacity = 0.58 + 0.42 * facing;
+            materials[i].opacity = 0.74 + 0.26 * facing;
           }
 
           renderer.render(scene, camera);
@@ -336,7 +483,7 @@ export function CurvedCylinderStage({
     // Graceful static fallback only if WebGL context cannot be created
     return (
       <div className="relative w-full h-[clamp(260px,46vh,460px)] flex items-center justify-center px-4">
-        <div className="relative w-full max-w-2xl aspect-[16/10] overflow-hidden border border-white/15 bg-[#1a1b1a]">
+        <div className="relative w-full max-w-2xl aspect-[16/10] overflow-hidden rounded-[28px] border border-line bg-surface shadow-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={activeProject.image}
@@ -351,7 +498,7 @@ export function CurvedCylinderStage({
   return (
     <div
       ref={hostRef}
-      className="relative w-full max-w-full overflow-hidden h-[clamp(290px,48vh,490px)] sm:h-[clamp(360px,54vh,540px)] cursor-grab active:cursor-grabbing select-none"
+      className="relative w-full max-w-full overflow-hidden h-[240px] sm:h-[clamp(295px,46vh,460px)] cursor-grab active:cursor-grabbing select-none"
       role="img"
       aria-label={`3D curved cylindrical showcase displaying ${activeProject.name}: ${activeProject.headline}`}
     />

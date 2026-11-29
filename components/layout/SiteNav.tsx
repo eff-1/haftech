@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import { nav } from "@/content/copy";
 import { ease } from "@/components/motion/tokens";
@@ -103,18 +104,17 @@ export function SiteNav() {
       <div className="wrap flex items-center justify-between" style={{ minHeight: 64 }}>
         <Link
           href="/"
-          className="group inline-flex items-center gap-2.5 no-underline"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontWeight: 600,
-            fontSize: "1.35rem",
-            color: "var(--text)",
-          }}
+          className="group inline-flex items-center no-underline py-1"
+          aria-label="HafTech — Home"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--text)] font-serif text-sm font-bold text-[var(--bg)] shadow-xs transition-transform duration-200 group-hover:scale-105">
-            H
-          </span>
-          <span>HafTech</span>
+          <Image
+            src="/brand/haftech-logo.webp"
+            alt="HafTech"
+            width={142}
+            height={27}
+            priority
+            className="h-6 sm:h-7 w-auto object-contain transition-opacity duration-200 group-hover:opacity-80"
+          />
         </Link>
 
         <div className="hidden md:flex items-center gap-6">

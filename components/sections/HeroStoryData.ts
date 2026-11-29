@@ -63,3 +63,4 @@ export const HERO_STEPS: HeroStoryStep[] = [
     posterAlt: "Finished digital product display environment from HafTech studio",
   },
 ];
+

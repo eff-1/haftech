@@ -3,6 +3,7 @@ import "../styles/globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BuildLineRail } from "@/components/layout/BuildLineRail";
+import { StudioPreloader } from "@/components/layout/StudioPreloader";
 import { copy } from "@/content/copy";
 import { JsonLd, getOrganizationJsonLd, getWebSiteJsonLd } from "@/components/seo/JsonLd";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -41,14 +42,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const websiteJsonLd = getWebSiteJsonLd(siteUrl);
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/Boska-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <JsonLd data={orgJsonLd} />
         <JsonLd data={websiteJsonLd} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
+        <StudioPreloader />
         <SmoothScroll>
           <a className="skip-link" href="#main">Skip to content</a>
           <BuildLineRail />
