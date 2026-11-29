@@ -247,8 +247,8 @@ export function Philosophy() {
           {/* LEFT COLUMN (Desktop) / TOP STICKY STAGE (Mobile):
               Shows the Intro Headline with generous reading runway, then smoothly
               swaps to the centered dynamic 4-pillar diagram — and reverses on scroll up */}
-          <div className="lg:col-span-6 sticky top-16 lg:top-0 lg:h-[92vh] z-20 flex items-center justify-center bg-[var(--bg)]/95 backdrop-blur-xs lg:bg-transparent lg:backdrop-blur-none py-3 lg:py-0">
-            <div className="relative w-full min-h-[248px] sm:min-h-[280px] lg:min-h-[420px] flex items-center justify-center">
+          <div className="lg:col-span-6 sticky top-14 lg:top-0 lg:h-[92vh] z-20 flex items-center justify-center bg-[var(--bg)]/95 backdrop-blur-xs lg:bg-transparent lg:backdrop-blur-none py-3 lg:py-0">
+            <div className="relative w-full min-h-[215px] sm:min-h-[260px] lg:min-h-[420px] flex items-center justify-center">
               {/* Intro Headline — visible until Pillar 01 enters reading zone; returns on scroll up */}
               <div
                 className={
@@ -273,12 +273,12 @@ export function Philosophy() {
                   id="philosophy-heading"
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: "var(--step-5)",
+                    fontSize: "clamp(1.75rem, 1.35rem + 2.4vw, 3.6rem)",
                     fontWeight: 600,
-                    lineHeight: 1.06,
+                    lineHeight: 1.08,
                     letterSpacing: "-0.02em",
                     color: "var(--text)",
-                    maxWidth: "15ch",
+                    maxWidth: "16ch",
                   }}
                 >
                   We don&apos;t just build interfaces. We engineer the systems behind them.

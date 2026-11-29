@@ -141,9 +141,9 @@ export function Capabilities() {
                     <span
                       style={{
                         fontFamily: "var(--font-display)",
-                        fontSize: "clamp(1.5rem, 3.5vw, 2.5rem)",
+                        fontSize: "clamp(1.25rem, 3.2vw, 2.5rem)",
                         fontWeight: 500,
-                        lineHeight: 1.1,
+                        lineHeight: 1.15,
                         letterSpacing: "-0.02em",
                         color: "var(--text)",
                       }}

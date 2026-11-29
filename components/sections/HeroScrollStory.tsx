@@ -245,9 +245,9 @@ function MobileStickyHero() {
         Math.floor(progress * (HERO_STEPS.length - 0.01))
       );
 
-      // Continuous micro-parallax drift within each step's scroll slice so text moves WITH the frames
+      // Gentle micro-parallax drift within each step's scroll slice so text moves smoothly WITH the frames
       const localP = Math.max(0, Math.min(1, (progress - next * segmentSize) / segmentSize));
-      const driftY = (0.5 - localP) * 18;
+      const driftY = (0.5 - localP) * 12;
       const activeEl = textLayerRefs.current[next];
       if (activeEl) {
         activeEl.style.setProperty("--mob-drift-y", `${driftY.toFixed(1)}px`);
@@ -275,34 +275,34 @@ function MobileStickyHero() {
     };
   }, []);
 
-  // Choreographed spatial layout per step so text dances with each video composition
+  // Choreographed spatial layout per step with generous mobile breathing space & safe nav clearance
   const STEP_LAYOUTS = [
     {
-      // 01 IDEA: upper-left, leaving the sketching hand below wide open
-      positionClass: "top-[18%] left-5 right-5 text-left items-start",
-      enterTransform: "translate3d(-18px, calc(22px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(-12px, -28px, 0)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? -12 : 12),
+      // 01 IDEA: airy upper-left below the fixed nav, leaving sketching composition wide open
+      positionClass: "top-[21%] left-6 right-6 text-left items-start",
+      enterTransform: "translate3d(-14px, calc(16px + var(--mob-drift-y, 0px)), 0)",
+      exitTransform: "translate3d(-10px, -22px, 0)",
+      lineOffset: (lIdx: number) => (lIdx === 0 ? -10 : 10),
     },
     {
-      // 02 BLUEPRINT: dead-center editorial convergence
-      positionClass: "top-[42%] left-5 right-5 text-center items-center",
-      enterTransform: "translate3d(0px, calc(24px + var(--mob-drift-y, 0px)), 0) scale(0.96)",
-      exitTransform: "translate3d(0px, -26px, 0) scale(1.02)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? -24 : 24),
+      // 02 BLUEPRINT: balanced center editorial convergence
+      positionClass: "top-[43%] left-6 right-6 text-center items-center",
+      enterTransform: "translate3d(0px, calc(18px + var(--mob-drift-y, 0px)), 0) scale(0.97)",
+      exitTransform: "translate3d(0px, -20px, 0) scale(1.01)",
+      lineOffset: (lIdx: number) => (lIdx === 0 ? -16 : 16),
     },
     {
-      // 03 ENGINEERING: mid-right sweep, letting coding screen & hands shine left
-      positionClass: "top-[36%] left-5 right-5 text-right items-end",
-      enterTransform: "translate3d(22px, calc(18px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(14px, -28px, 0)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? 18 : -10),
+      // 03 ENGINEERING: crisp mid-right sweep, letting coding visuals shine left
+      positionClass: "top-[38%] left-6 right-6 text-right items-end",
+      enterTransform: "translate3d(16px, calc(14px + var(--mob-drift-y, 0px)), 0)",
+      exitTransform: "translate3d(12px, -22px, 0)",
+      lineOffset: (lIdx: number) => (lIdx === 0 ? 12 : -8),
     },
     {
-      // 04 PRODUCT: grounded lower-center finale with dual CTAs joining underneath
-      positionClass: "bottom-9 left-5 right-5 text-center items-center",
-      enterTransform: "translate3d(0px, calc(28px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(0px, -20px, 0)",
+      // 04 PRODUCT: grounded lower-center finale with generous bottom safe zone & dual CTAs
+      positionClass: "bottom-12 left-6 right-6 text-center items-center",
+      enterTransform: "translate3d(0px, calc(20px + var(--mob-drift-y, 0px)), 0)",
+      exitTransform: "translate3d(0px, -16px, 0)",
       lineOffset: () => 0,
     },
   ];
@@ -363,18 +363,18 @@ function MobileStickyHero() {
                 }}
               >
                 {/* Minimal kinetic step tag */}
-                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#9db5cf] mb-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9db5cf] mb-2">
                   {step.tabLabel}
                 </p>
 
-                {/* Masked Staggered Headline Lines */}
+                {/* Masked Staggered Headline Lines — lighter, airier scale on mobile */}
                 <Tag
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: "clamp(2.3rem, 1.35rem + 5vw, 3.6rem)",
+                    fontSize: "clamp(1.85rem, 1.15rem + 3.6vw, 2.75rem)",
                     fontWeight: 600,
-                    lineHeight: 1.03,
-                    letterSpacing: "-0.025em",
+                    lineHeight: 1.06,
+                    letterSpacing: "-0.022em",
                     color: "#f1efe8",
                   }}
                 >
@@ -388,7 +388,7 @@ function MobileStickyHero() {
                             transform: isCurrent
                               ? "translate3d(0, 0, 0)"
                               : `translate3d(${xOff}px, 105%, 0)`,
-                            transition: `transform 560ms cubic-bezier(0.22, 1, 0.36, 1) ${lIdx * 85}ms`,
+                            transition: `transform 520ms cubic-bezier(0.22, 1, 0.36, 1) ${lIdx * 80}ms`,
                           }}
                         >
                           {line.text}
@@ -402,11 +402,11 @@ function MobileStickyHero() {
                 </Tag>
 
                 <p
-                  className="mt-3.5 text-[#d6d5ce] text-sm sm:text-base leading-relaxed max-w-[34ch]"
+                  className="mt-2.5 text-[#d6d5ce]/90 text-[13px] sm:text-sm leading-relaxed max-w-[28ch]"
                   style={{
                     opacity: isCurrent ? 1 : 0,
-                    transform: isCurrent ? "translateY(0)" : "translateY(10px)",
-                    transition: "opacity 420ms ease 150ms, transform 460ms ease 150ms",
+                    transform: isCurrent ? "translateY(0)" : "translateY(8px)",
+                    transition: "opacity 400ms ease 130ms, transform 440ms ease 130ms",
                   }}
                 >
                   {step.support}

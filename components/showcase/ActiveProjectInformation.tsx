@@ -99,8 +99,8 @@ export function ActiveProjectInformation({ project }: ActiveProjectInformationPr
           transition={transition}
           className="flex flex-col items-center"
         >
-          {/* Clean centered description */}
-          <p className="text-sm sm:text-base text-[var(--text)] max-w-xl leading-relaxed">
+          {/* Clean centered description — lighter & more breathable on mobile */}
+          <p className="text-[13px] sm:text-base text-[var(--text)]/90 max-w-[34ch] sm:max-w-xl leading-relaxed">
             {project.description}
           </p>
 
