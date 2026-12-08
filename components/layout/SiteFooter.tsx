@@ -1,10 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { nav, copy } from "@/content/copy";
+import { getSiteSettingsAsync } from "@/lib/content";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await getSiteSettingsAsync();
   const studioLinks = nav.slice(0, 4); // Work, Projects, Services, Approach
   const connectLinks = nav.slice(4); // Founder, Contact
+  const contactEmail = settings.contactEmail || "haftechhq@gmail.com";
+  const linkedin = settings.socials.linkedin || "https://linkedin.com/in/fsdev-faruq";
+  const xHandle = settings.socials.x || "https://x.com/faruq_dev";
+  const github = settings.socials.github;
+  const instagram = settings.socials.instagram;
 
   return (
     <footer className="relative z-30 border-t border-line bg-[var(--surface)] text-[var(--text)]">
@@ -29,16 +36,16 @@ export function SiteFooter() {
 
             <div className="pt-1 flex flex-wrap items-center gap-4">
               <a
-                href="mailto:haftechhq@gmail.com"
+                href={`mailto:${contactEmail}`}
                 className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ht-blue)] hover:text-[var(--text)] border-b border-[var(--ht-blue)]/40 hover:border-[var(--text)] pb-0.5 transition-colors no-underline"
               >
-                <span>haftechhq@gmail.com</span>
+                <span>{contactEmail}</span>
                 <span aria-hidden="true">↗</span>
               </a>
 
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-2)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--ht-blue)]" aria-hidden="true" />
-                Remote &amp; Global
+                {settings.locationLabel || "Lagos, Nigeria · Remote Globally"}
               </span>
             </div>
           </div>
@@ -60,6 +67,22 @@ export function SiteFooter() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/lagos"
+                    className="inline-flex items-center text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
+                  >
+                    Nigeria &amp; Lagos
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/insights"
+                    className="inline-flex items-center text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
+                  >
+                    Insights
+                  </Link>
+                </li>
               </ul>
             </nav>
           </div>
@@ -83,7 +106,7 @@ export function SiteFooter() {
                 ))}
                 <li>
                   <a
-                    href="https://linkedin.com/in/fsdev-faruq"
+                    href={linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
@@ -94,7 +117,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <a
-                    href="https://x.com/faruq_dev"
+                    href={xHandle}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
@@ -103,6 +126,32 @@ export function SiteFooter() {
                     <span className="text-xs text-[var(--text-2)]" aria-hidden="true">↗</span>
                   </a>
                 </li>
+                {github && (
+                  <li>
+                    <a
+                      href={github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
+                    >
+                      <span>GitHub</span>
+                      <span className="text-xs text-[var(--text-2)]" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                )}
+                {instagram && (
+                  <li>
+                    <a
+                      href={instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-[var(--text)] hover:text-[var(--ht-blue)] transition-colors no-underline py-1"
+                    >
+                      <span>Instagram</span>
+                      <span className="text-xs text-[var(--text-2)]" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>

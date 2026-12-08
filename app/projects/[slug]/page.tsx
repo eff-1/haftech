@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getProject, getProjects, getAllProjectSlugs } from "@/lib/content";
-import { getProjectImage } from "@/lib/projectImages";
+import { getAllProjectSlugs, getProjectAsync, getProjectsAsync } from "@/lib/content";
+import { resolveProjectImage } from "@/lib/projectImages";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContributionMatrix } from "@/components/ui/ContributionMatrix";
 import { ImageMask } from "@/components/motion/ImageMask";
-import { JsonLd, getProjectJsonLd } from "@/components/seo/JsonLd";
+import { JsonLd, getBreadcrumbJsonLd, getProjectJsonLd } from "@/components/seo/JsonLd";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haftech.site";
+export const revalidate = 60;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = getAllProjectSlugs("project");
@@ -23,21 +25,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug, "project");
+  const project = await getProjectAsync(slug, "project");
   if (!project) return { title: "Project Not Found" };
 
-  return {
-    title: `${project.title} — System Architecture & Roadmap`,
-    description: project.summary,
-    alternates: {
-      canonical: `/projects/${project.slug}`,
-    },
-    openGraph: {
-      title: `${project.title} — HafTech Product`,
-      description: project.summary,
-      url: `${siteUrl}/projects/${project.slug}`,
-    },
-  };
+  const img = resolveProjectImage(project);
+  return buildMetadata({
+    title: project.seoTitle || `${project.title} — System Architecture & Roadmap`,
+    description: project.seoDescription || project.summary,
+    path: `/projects/${project.slug}`,
+    image: img.src,
+    imageAlt: img.alt,
+    keywords: [project.title, project.category, ...project.technologies, "HafTech"],
+  });
 }
 
 export default async function ProjectDetailPage({
@@ -46,19 +45,28 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProject(slug, "project");
+  const siteUrl = getSiteUrl();
+  const project = await getProjectAsync(slug, "project");
 
   if (!project) {
     notFound();
   }
 
-  const allProjects = getProjects("project");
+  const allProjects = await getProjectsAsync("project");
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
   const nextProject = allProjects[(currentIndex + 1) % allProjects.length];
+  const heroImg = resolveProjectImage(project);
 
   return (
     <article className="wrap section">
       <JsonLd data={getProjectJsonLd(project, siteUrl, "projects")} />
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Projects", url: `${siteUrl}/projects` },
+          { label: project.title, name: project.title, url: `${siteUrl}/projects/${project.slug}` },
+        ].map((x) => ({ name: x.name, url: x.url })))}
+      />
       <Breadcrumbs items={[{ label: "Projects", href: "/projects" }, { label: project.title }]} />
 
       <header className="border-b border-line pb-8">
@@ -106,8 +114,8 @@ export default async function ProjectDetailPage({
       <div className="my-8">
         <ImageMask aspectRatio="16 / 9" className="border border-line bg-surface">
           <Image
-            src={getProjectImage(project.slug, project.title).src}
-            alt={getProjectImage(project.slug, project.title).alt}
+            src={heroImg.src}
+            alt={heroImg.alt}
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 90vw"
@@ -171,6 +179,27 @@ export default async function ProjectDetailPage({
             </p>
           </section>
 
+          {(project.problem || project.solution) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {project.problem && (
+                <section className="border border-line bg-surface p-5">
+                  <h2 className="label text-xs text-[var(--ht-blue)] mb-2">Problem</h2>
+                  <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+                    {project.problem}
+                  </p>
+                </section>
+              )}
+              {project.solution && (
+                <section className="border border-line bg-surface p-5">
+                  <h2 className="label text-xs text-[var(--ht-blue)] mb-2">Solution</h2>
+                  <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+                    {project.solution}
+                  </p>
+                </section>
+              )}
+            </div>
+          )}
+
           {project.caseStudy && (
             <section className="border border-line bg-surface p-6">
               <h2 className="label text-xs mb-3 text-[var(--ht-blue)]">Architecture & Features</h2>
@@ -181,10 +210,10 @@ export default async function ProjectDetailPage({
           )}
 
           <section>
-            <h2 className="label text-xs mb-2">Technical Decisions & Architecture</h2>
+            <h2 className="label text-xs mb-2">Engineering Approach</h2>
             <p className="text-[var(--text-2)] leading-relaxed text-sm">
-              Engineered with a focus on modularity, predictable data flow, and minimal infrastructure
-              maintenance overhead. Data integrity constraints are enforced at the database layer.
+              {project.engineeringApproach ||
+                "Engineered with a focus on modularity, predictable data flow, and minimal infrastructure maintenance overhead. Data integrity constraints are enforced at the database layer."}
             </p>
           </section>
 

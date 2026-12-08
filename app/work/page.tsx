@@ -1,31 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getProjects } from "@/lib/content";
-import { getProjectImage } from "@/lib/projectImages";
+import { getProjectsAsync } from "@/lib/content";
+import { resolveProjectImage } from "@/lib/projectImages";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
+import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { ImageMask } from "@/components/motion/ImageMask";
 
-export const metadata: Metadata = {
-  title: "Work — Client & Studio Projects",
-  description:
-    "Client work and studio systems built under the HafTech name. Each item states ownership, scope, and verified status.",
-  alternates: {
-    canonical: "/work",
-  },
-  openGraph: {
-    title: "Work — Client & Studio Projects — HafTech",
-    description:
-      "Client work and studio systems built under the HafTech name. Each item states ownership, scope, and verified status.",
-  },
-};
+export const revalidate = 60;
 
-export default function WorkPage() {
-  const workItems = getProjects("work");
+export const metadata: Metadata = buildMetadata({
+  title: "Work — Client & Studio Systems",
+  description:
+    "Client work and production software systems built by HafTech across Lagos, Nigeria and international teams. Explicit scope, stack, and verified status.",
+  path: "/work",
+  keywords: ["HafTech portfolio", "Nigerian software case studies", "web applications work"],
+});
+
+export default async function WorkPage() {
+  const workItems = await getProjectsAsync("work");
+  const siteUrl = getSiteUrl();
 
   return (
     <div className="wrap section">
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Work", url: `${siteUrl}/work` },
+        ])}
+      />
       <SectionStrip n="01" name="Archive · Client Work" />
 
       <div className="max-w-3xl">
@@ -54,17 +59,17 @@ export default function WorkPage() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-12">
+          <div className="grid gap-8">
             {workItems.map((p, i) => (
               <article
                 key={p.slug}
-                className="border-t border-line pt-8 grid gap-6 lg:grid-cols-12 items-start"
+                className="border border-line border-t-2 border-t-[var(--ht-blue)] bg-[var(--surface)] p-5 sm:p-7 grid gap-6 lg:grid-cols-12 items-start shadow-xs hover:shadow-md transition-shadow"
               >
                 <div className="lg:col-span-5">
                   <ImageMask aspectRatio="16 / 10" className="border border-line bg-surface">
                     <Image
-                      src={getProjectImage(p.slug, p.title).src}
-                      alt={getProjectImage(p.slug, p.title).alt}
+                      src={resolveProjectImage(p).src}
+                      alt={resolveProjectImage(p).alt}
                       fill
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover"

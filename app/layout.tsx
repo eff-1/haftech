@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -8,45 +8,109 @@ import { StudioPreloader } from "@/components/layout/StudioPreloader";
 import { copy } from "@/content/copy";
 import { JsonLd, getOrganizationJsonLd, getWebSiteJsonLd } from "@/components/seo/JsonLd";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { getSiteUrl } from "@/lib/seo";
+import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
+import { getSiteSettingsAsync } from "@/lib/content";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haftech.site";
+const siteUrl = getSiteUrl();
+
+export const viewport: Viewport = {
+  themeColor: "#283949",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "HafTech — Software engineering studio", template: "%s — HafTech" },
-  description: copy.description,
+  title: {
+    default: "HafTech — Software Development Company in Lagos, Nigeria & Global Studio",
+    template: "%s — HafTech",
+  },
+  description:
+    "HafTech is a software development company in Nigeria (Lagos) engineering custom software, SaaS platforms, web applications, backend systems, and APIs for Nigerian and international businesses.",
+  keywords: [
+    "HafTech",
+    "software development company in Nigeria",
+    "software development company in Lagos",
+    "web development company in Nigeria",
+    "website development in Lagos",
+    "full-stack development services",
+    "custom software development",
+    "SaaS development company",
+    "web application development",
+    "backend engineering",
+    "business automation",
+    "software developers for startups",
+    "remote software development agency",
+  ],
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_NG",
+    alternateLocale: ["en_US", "en_GB"],
     url: siteUrl,
     siteName: "HafTech",
-    title: "HafTech — Software engineering studio",
+    title: "HafTech — Software Development Company in Nigeria & Global Engineering Studio",
     description: copy.description,
+    images: [
+      {
+        url: `${siteUrl}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "HafTech Software Engineering Studio",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "HafTech — Software engineering studio",
+    title: "HafTech — Software Development Studio",
     description: copy.description,
     creator: "@faruq_dev",
+    images: [`${siteUrl}/opengraph-image`],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const orgJsonLd = getOrganizationJsonLd(siteUrl);
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSiteSettingsAsync();
+  const orgJsonLd = getOrganizationJsonLd(siteUrl, settings);
   const websiteJsonLd = getWebSiteJsonLd(siteUrl);
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const gscVerify = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+  const bingVerify = process.env.NEXT_PUBLIC_BING_VERIFICATION;
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/Boska-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {gscVerify && <meta name="google-site-verification" content={gscVerify} />}
+        {bingVerify && <meta name="msvalidate.01" content={bingVerify} />}
         <JsonLd data={orgJsonLd} />
         <JsonLd data={websiteJsonLd} />
       </head>
@@ -60,6 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="relative z-10">{children}</main>
           <SiteFooter />
         </SmoothScroll>
+        <SiteTelemetry gaMeasurementId={gaMeasurementId} />
       </body>
     </html>
   );

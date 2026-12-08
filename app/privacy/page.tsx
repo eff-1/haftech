@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionStrip } from "@/components/ui/SectionStrip";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — HafTech Studio",
+export const metadata: Metadata = buildMetadata({
+  title: "Privacy Policy & Consent Controls",
   description:
-    "Privacy and data practices for the HafTech studio website. Cookieless analytics, minimal collection, and zero data brokering.",
-  alternates: {
-    canonical: "/privacy",
-  },
-  openGraph: {
-    title: "Privacy Policy — HafTech Studio",
-    description:
-      "Privacy and data practices for the HafTech studio website. Cookieless analytics, minimal collection, and zero data brokering.",
-  },
-};
+    "Privacy practices for HafTech Studio: aggregated telemetry without raw IP storage, optional consent-controlled GA4 analytics, and zero third-party data brokering.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   const directEmail = process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com";
@@ -27,7 +21,7 @@ export default function PrivacyPage() {
         Privacy & Data Transparency
       </h1>
       <p className="mt-3 label text-xs text-[var(--text-2)]">
-        Last updated: November 2026 · Plain language summary
+        Last updated: December 2026 · Plain language summary
       </p>
 
       <div className="mt-8 space-y-8 text-sm leading-relaxed text-[var(--text)]">
@@ -35,17 +29,18 @@ export default function PrivacyPage() {
           <h2 className="label text-xs mb-2">1. Our Core Principle</h2>
           <p>
             HafTech operates with engineering minimalism. We collect only what is strictly necessary
-            to respond to your project enquiries and operate a fast, reliable website. We do not sell,
-            broker, or monetize visitor data.
+            to respond to your project enquiries and understand aggregated site traffic. We never sell,
+            broker, or share visitor records with third-party ad networks.
           </p>
         </section>
 
         <section>
-          <h2 className="label text-xs mb-2">2. Cookieless Architecture</h2>
+          <h2 className="label text-xs mb-2">2. Aggregated Analytics &amp; Optional Consent</h2>
           <p>
-            This website does not store non-essential cookies on your device. We use no marketing
-            pixels, third-party advertising cookies, or cross-site tracking beacons. Performance and
-            page telemetry are evaluated strictly on aggregated, privacy-preserving metrics.
+            HafTech records anonymized first-party pageview telemetry using a rotating daily hash
+            (we never store raw IP addresses). Optional third-party Google Analytics 4 measurement only
+            loads if you explicitly accept analytics cookies via our consent notice, and you may
+            withdraw consent or browse with Do-Not-Track enabled at any time.
           </p>
         </section>
 

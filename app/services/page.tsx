@@ -1,36 +1,75 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { capabilities } from "@/content/copy";
+import { SERVICE_LANDINGS } from "@/content/services-catalog";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
+import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { VizWrapper } from "@/components/viz/VizWrapper";
 
-export const metadata: Metadata = {
-  title: "Services & Capabilities — Software Engineering",
+export const metadata: Metadata = buildMetadata({
+  title: "Services & Capabilities — Software Development in Nigeria & Worldwide",
   description:
-    "Custom software, web applications, backend engineering, API development, business automation, and product architecture.",
-  alternates: {
-    canonical: "/services",
-  },
-  openGraph: {
-    title: "Services & Capabilities — HafTech",
-    description:
-      "Custom software, web applications, backend engineering, API development, business automation, and product architecture.",
-  },
-};
+    "Custom software development, web applications, SaaS platforms, backend engineering, APIs, and business automation delivered from Lagos, Nigeria and remotely worldwide.",
+  path: "/services",
+  keywords: [
+    "custom software development Nigeria",
+    "web development company in Nigeria",
+    "SaaS development company",
+    "backend engineering services",
+    "API development",
+    "business automation",
+  ],
+});
 
 export default function ServicesPage() {
+  const siteUrl = getSiteUrl();
+
+  const slugToLanding: Record<string, string> = {
+    "custom-software": "/services/custom-software",
+    "web-applications": "/services/web-development",
+    "backend-engineering": "/services/backend-engineering",
+    "api-development": "/services/api-development",
+    "business-automation": "/services/business-automation",
+    "product-architecture": "/services/saas-development",
+    "infrastructure-deployment": "/services/backend-engineering",
+  };
+
   return (
     <div className="wrap section">
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Services", url: `${siteUrl}/services` },
+        ])}
+      />
       <SectionStrip n="01" name="Capabilities · Services" />
 
       <div className="max-w-3xl">
         <h1 style={{ fontSize: "var(--step-5)", fontWeight: 500 }}>
-          Capabilities & engineering scope.
+          Capabilities &amp; engineering scope.
         </h1>
         <p className="mt-4 text-[var(--text-2)]" style={{ fontSize: "var(--step-1)" }}>
-          We design and build digital products, intelligent systems, and software backends that help
-          ambitious businesses move forward. Every engagement is led by senior engineering.
+          HafTech designs and builds custom software, SaaS platforms, web applications, and API
+          systems for ambitious businesses in Lagos, Nigeria and remote teams globally.
         </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {SERVICE_LANDINGS.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/services/${s.slug}`}
+              className="font-mono text-[11px] uppercase tracking-wider border border-line bg-[var(--surface)] px-3 py-1.5 text-[var(--ht-blue)] hover:border-[var(--ht-blue)] transition-colors no-underline"
+            >
+              {s.navTitle} ↗
+            </Link>
+          ))}
+          <Link
+            href="/lagos"
+            className="font-mono text-[11px] uppercase tracking-wider border border-[var(--ht-blue)]/40 bg-[var(--ht-blue)]/[0.06] px-3 py-1.5 text-[var(--ht-blue)] hover:bg-[var(--ht-blue)]/10 transition-colors no-underline font-semibold"
+          >
+            Nigeria &amp; Lagos Practice →
+          </Link>
+        </div>
       </div>
 
       {/* Seven capability rows with deep-linkable anchors */}
@@ -64,12 +103,20 @@ export default function ServicesPage() {
                   </li>
                 ))}
               </ul>
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center gap-5">
+                {slugToLanding[c.slug] && (
+                  <Link
+                    href={slugToLanding[c.slug]}
+                    className="label text-xs font-semibold inline-flex items-center gap-1 text-[var(--ht-blue)] hover:underline no-underline"
+                  >
+                    Explore full {c.title.toLowerCase()} scope →
+                  </Link>
+                )}
                 <Link
                   href="/contact"
-                  className="label text-xs inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                  className="label text-xs inline-flex items-center gap-1 text-[var(--text-2)] hover:text-[var(--text)] no-underline"
                 >
-                  Discuss a {c.title.toLowerCase()} requirement →
+                  Discuss a requirement ↗
                 </Link>
               </div>
             </div>

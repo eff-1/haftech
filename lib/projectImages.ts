@@ -53,6 +53,8 @@ export const PROJECT_IMAGES: Record<string, { src: string; alt: string }> = {
   },
 };
 
+import type { Project } from "@/lib/schema";
+
 export function getProjectImage(slug: string, title: string): { src: string; alt: string } {
   const match = PROJECT_IMAGES[slug.toLowerCase()];
   if (match) return match;
@@ -60,4 +62,17 @@ export function getProjectImage(slug: string, title: string): { src: string; alt
     src: "/media/sector-software.jpg",
     alt: `${title} software system architecture preview`,
   };
+}
+
+export function resolveProjectImage(project: Pick<Project, "slug" | "title" | "image">): {
+  src: string;
+  alt: string;
+} {
+  if (project.image?.src) {
+    return {
+      src: project.image.src,
+      alt: project.image.alt || `${project.title} preview`,
+    };
+  }
+  return getProjectImage(project.slug, project.title);
 }

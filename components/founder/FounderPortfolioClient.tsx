@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/lib/schema";
 import { getProjectImage } from "@/lib/projectImages";
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -299,7 +300,7 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
 
   return (
     <>
-      {/* Core Competencies (Zero % bars — pure engineering clarity) */}
+      {/* Core Competencies (Zero % bars — pure engineering clarity + staggered motion) */}
       <section className="mt-20 pt-12 border-t border-line">
         <span className="label">Core Competencies</span>
         <h2 style={{ fontSize: "var(--step-4)", fontWeight: 500, marginTop: "var(--s-2)" }}>
@@ -307,12 +308,23 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
         </h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {CORE_COMPETENCIES.map((c, idx) => (
-            <div key={c.title} className="border border-line bg-[var(--surface)] p-5 sm:p-6">
-              <span className="font-mono text-[11px] font-bold text-[var(--ht-blue)]">
-                0{idx + 1}
-              </span>
+            <motion.div
+              key={c.title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -3 }}
+              className="group border border-line border-t-2 border-t-[var(--ht-blue)]/75 bg-[var(--surface)] p-5 sm:p-6 shadow-xs transition-shadow hover:shadow-md"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-bold text-[var(--ht-blue)]">
+                  0{idx + 1}
+                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--ht-blue)]/40 group-hover:bg-[var(--ht-blue)] transition-colors" />
+              </div>
               <h3
-                className="mt-2 text-lg font-medium text-[var(--text)]"
+                className="mt-2.5 text-lg font-medium text-[var(--text)]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {c.title}
@@ -320,7 +332,7 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
               <p className="mt-2 text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
                 {c.detail}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
@@ -363,29 +375,40 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {visibleSkills.map((item) => (
-            <div
-              key={item.name}
-              className="flex items-center gap-3 border border-line bg-[var(--surface)] px-3.5 py-3 hover:border-[var(--ht-blue)] transition-colors"
-            >
-              <TechMark item={item} />
-              <div className="min-w-0">
-                <p className="font-mono text-xs font-semibold text-[var(--text)] truncate">
-                  {item.name}
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)]">
-                  {item.category}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <motion.div
+          layout
+          className="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleSkills.map((item) => (
+              <motion.div
+                layout
+                key={item.name}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -2 }}
+                className="flex items-center gap-3 border border-line bg-[var(--surface)] px-3.5 py-3 hover:border-[var(--ht-blue)] shadow-2xs transition-colors"
+              >
+                <TechMark item={item} />
+                <div className="min-w-0">
+                  <p className="font-mono text-xs font-semibold text-[var(--text)] truncate">
+                    {item.name}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)]">
+                    {item.category}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </section>
 
-      {/* Filterable Digital Projects & Case Studies */}
+      {/* Filterable Digital Projects & Case Studies — Side-by-Side Architectural Pad Layout */}
       <section className="mt-20 pt-12 border-t border-line">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
             <span className="label">Selected Digital Projects</span>
             <h2 style={{ fontSize: "var(--step-4)", fontWeight: 500, marginTop: "var(--s-2)" }}>
@@ -419,68 +442,111 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
           </div>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((p) => {
-            const img = getProjectImage(p.slug, p.title);
-            const route = p.type === "work" ? `/work/${p.slug}` : `/projects/${p.slug}`;
-            return (
-              <div
-                key={p.slug}
-                className="border border-line bg-[var(--surface)] flex flex-col justify-between overflow-hidden"
-              >
-                <div>
-                  <Link href={route} className="block relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-[var(--bg)]">
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 33vw"
-                      className="object-cover hover:scale-[1.03] transition-transform duration-500"
-                    />
-                  </Link>
-                  <div className="p-5">
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="label text-[10px] truncate">{p.category}</span>
-                      <StatusTag status={p.status} />
-                    </div>
-                    <h3
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "var(--step-2)",
-                        fontWeight: 500,
-                      }}
+        <div className="grid gap-8">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((p, i) => {
+              const img = getProjectImage(p.slug, p.title);
+              const route = p.type === "work" ? `/work/${p.slug}` : `/projects/${p.slug}`;
+              return (
+                <motion.article
+                  layout
+                  key={p.slug}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.25), ease: [0.22, 1, 0.36, 1] }}
+                  className="border border-line border-t-2 border-t-[var(--ht-blue)] bg-[var(--surface)] p-5 sm:p-7 grid gap-6 lg:grid-cols-12 items-start shadow-xs hover:shadow-md transition-shadow"
+                >
+                  <div className="lg:col-span-5">
+                    <Link
+                      href={route}
+                      className="block relative aspect-[16/10] w-full overflow-hidden border border-line bg-[var(--bg)] group"
                     >
-                      <Link href={route} className="hover:text-[var(--accent)] no-underline text-[var(--text)]">
-                        {p.title}
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
-                      {p.summary}
-                    </p>
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 42vw"
+                        className="object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                      />
+                    </Link>
                   </div>
-                </div>
 
-                <div className="px-5 py-4 border-t border-line flex items-center justify-between gap-3">
-                  <Link
-                    href={route}
-                    className="label text-[11px] font-semibold text-[var(--ht-blue)] hover:underline no-underline"
-                  >
-                    Explore case →
-                  </Link>
-                  {p.links?.live && (
-                    <a
-                      href={p.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="label text-[11px] text-[var(--text-2)] hover:text-[var(--text)] no-underline"
-                    >
-                      Live ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                  <div className="lg:col-span-7 flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="label text-xs">
+                          {String(i + 1).padStart(2, "0")} · {p.category}
+                        </span>
+                        <StatusTag status={p.status} />
+                      </div>
+
+                      <h3
+                        className="mt-3"
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          fontSize: "var(--step-3)",
+                          fontWeight: 500,
+                        }}
+                      >
+                        <Link
+                          href={route}
+                          className="hover:text-[var(--accent)] transition-colors no-underline text-[var(--text)]"
+                        >
+                          {p.title}
+                        </Link>
+                      </h3>
+
+                      <p className="mt-2.5 text-sm text-[var(--text-2)] leading-relaxed max-w-2xl">
+                        {p.summary}
+                      </p>
+                    </div>
+
+                    <div>
+                      {p.technologies.length > 0 && (
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {p.technologies.map((t) => (
+                            <span
+                              key={t}
+                              className="label text-[11px] border border-line px-2 py-0.5 bg-[var(--bg)]"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-6 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center gap-4">
+                          <Link
+                            href={route}
+                            className="label text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--ht-blue)] hover:underline no-underline"
+                          >
+                            <span>{p.type === "work" ? "View specifications" : "Inspect architecture"} →</span>
+                          </Link>
+                          {p.links?.live ? (
+                            <a
+                              href={p.links.live}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="label text-xs inline-flex items-center gap-1 text-[var(--text-2)] hover:text-[var(--text)] no-underline"
+                            >
+                              Live ↗
+                            </a>
+                          ) : p.slug === "realtyintel" ? (
+                            <span className="label text-[11px] text-[var(--ht-concrete)]">
+                              Private preview on request
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
         </div>
 
         <div className="mt-8 border border-dashed border-line bg-[var(--surface)] px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -491,10 +557,10 @@ export function FounderPortfolioClient({ allRecords }: { allRecords: Project[] }
             Showing verified public highlights from 34+ systems delivered — reach out for deeper private demos or technical case studies.
           </p>
           <Link
-            href="/contact"
+            href="#founder-contact"
             className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ht-blue)] hover:underline no-underline shrink-0"
           >
-            Book a walkthrough →
+            Book a walkthrough ↓
           </Link>
         </div>
       </section>

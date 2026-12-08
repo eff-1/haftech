@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { ContactForm } from "@/components/sections/ContactForm";
-import { JsonLd, getContactPageJsonLd } from "@/components/seo/JsonLd";
+import { JsonLd, getBreadcrumbJsonLd, getContactPageJsonLd } from "@/components/seo/JsonLd";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haftech.site";
+const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  title: "Contact & Project Inquiries — HafTech Studio",
+export const metadata: Metadata = buildMetadata({
+  title: "Contact & Book a Technical Discovery Call",
   description:
-    "Direct contact channel for engineering projects, technical partnerships, and architecture inquiries.",
-  alternates: {
-    canonical: "/contact",
-  },
-  openGraph: {
-    title: "Contact & Project Inquiries — HafTech Studio",
-    description:
-      "Direct contact channel for engineering projects, technical partnerships, and architecture inquiries.",
-    url: `${siteUrl}/contact`,
-  },
-};
+    "Start a software project, book a 15–45 min discovery call, or send technical scoping specifications to HafTech in Lagos, Nigeria.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const directEmail = process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com";
@@ -26,6 +19,12 @@ export default function ContactPage() {
   return (
     <div className="wrap section">
       <JsonLd data={getContactPageJsonLd(siteUrl)} />
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Contact", url: `${siteUrl}/contact` },
+        ])}
+      />
       <SectionStrip n="01" name="Engagements · Contact" />
 
       <div className="grid gap-12 lg:grid-cols-12 items-start">

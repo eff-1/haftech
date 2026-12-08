@@ -1,31 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getProjects } from "@/lib/content";
-import { getProjectImage } from "@/lib/projectImages";
+import { getProjectsAsync } from "@/lib/content";
+import { resolveProjectImage } from "@/lib/projectImages";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
+import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { ImageMask } from "@/components/motion/ImageMask";
 
-export const metadata: Metadata = {
+export const revalidate = 60;
+
+export const metadata: Metadata = buildMetadata({
   title: "Projects & Products — Independent Software Systems",
   description:
-    "Products, tools and systems engineered independently by HafTech and Faruq Ariyo. Status and accountability explicitly labelled.",
-  alternates: {
-    canonical: "/projects",
-  },
-  openGraph: {
-    title: "Projects & Products — HafTech",
-    description:
-      "Products, tools and systems engineered independently by HafTech and Faruq Ariyo. Status and accountability explicitly labelled.",
-  },
-};
+    "Software products, SaaS engines, and developer systems engineered by HafTech and Faruq Ariyo, with live status and technical architecture breakdowns.",
+  path: "/projects",
+  keywords: ["SaaS products Nigeria", "HafTech software systems", "Node.js SaaS projects"],
+});
 
-export default function ProjectsPage() {
-  const projects = getProjects("project");
+export default async function ProjectsPage() {
+  const projects = await getProjectsAsync("project");
+  const siteUrl = getSiteUrl();
 
   return (
     <div className="wrap section">
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Projects", url: `${siteUrl}/projects` },
+        ])}
+      />
       <SectionStrip n="01" name="Products & Experiments" />
 
       <div className="max-w-3xl">
@@ -60,17 +65,17 @@ export default function ProjectsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-12">
+          <div className="grid gap-8">
             {projects.map((p, i) => (
               <article
                 key={p.slug}
-                className="border-t border-line pt-8 grid gap-6 lg:grid-cols-12 items-start"
+                className="border border-line border-t-2 border-t-[var(--ht-blue)] bg-[var(--surface)] p-5 sm:p-7 grid gap-6 lg:grid-cols-12 items-start shadow-xs hover:shadow-md transition-shadow"
               >
                 <div className="lg:col-span-5">
                   <ImageMask aspectRatio="16 / 10" className="border border-line bg-surface">
                     <Image
-                      src={getProjectImage(p.slug, p.title).src}
-                      alt={getProjectImage(p.slug, p.title).alt}
+                      src={resolveProjectImage(p).src}
+                      alt={resolveProjectImage(p).alt}
                       fill
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover"

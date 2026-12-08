@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getProject, getProjects, getAllProjectSlugs } from "@/lib/content";
-import { getProjectImage } from "@/lib/projectImages";
+import { getAllProjectSlugs, getProjectAsync, getProjectsAsync } from "@/lib/content";
+import { resolveProjectImage } from "@/lib/projectImages";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContributionMatrix } from "@/components/ui/ContributionMatrix";
 import { ImageMask } from "@/components/motion/ImageMask";
-import { JsonLd, getProjectJsonLd } from "@/components/seo/JsonLd";
+import { JsonLd, getBreadcrumbJsonLd, getProjectJsonLd } from "@/components/seo/JsonLd";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haftech.site";
+export const revalidate = 60;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = getAllProjectSlugs("work");
@@ -23,21 +25,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug, "work");
+  const project = await getProjectAsync(slug, "work");
   if (!project) return { title: "Work Not Found" };
 
-  return {
-    title: `${project.title} — Work Specification`,
-    description: project.summary,
-    alternates: {
-      canonical: `/work/${project.slug}`,
-    },
-    openGraph: {
-      title: `${project.title} — HafTech Work`,
-      description: project.summary,
-      url: `${siteUrl}/work/${project.slug}`,
-    },
-  };
+  const img = resolveProjectImage(project);
+  return buildMetadata({
+    title: project.seoTitle || `${project.title} — Client Work Case Study`,
+    description: project.seoDescription || project.summary,
+    path: `/work/${project.slug}`,
+    image: img.src,
+    imageAlt: img.alt,
+    keywords: [project.title, project.category, ...project.technologies, "HafTech"],
+  });
 }
 
 export default async function WorkDetailPage({
@@ -46,19 +45,28 @@ export default async function WorkDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProject(slug, "work");
+  const siteUrl = getSiteUrl();
+  const project = await getProjectAsync(slug, "work");
 
   if (!project) {
     notFound();
   }
 
-  const allWork = getProjects("work");
+  const allWork = await getProjectsAsync("work");
   const currentIndex = allWork.findIndex((p) => p.slug === slug);
   const nextProject = allWork[(currentIndex + 1) % allWork.length];
+  const heroImg = resolveProjectImage(project);
 
   return (
     <article className="wrap section">
       <JsonLd data={getProjectJsonLd(project, siteUrl, "work")} />
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Work", url: `${siteUrl}/work` },
+          { name: project.title, url: `${siteUrl}/work/${project.slug}` },
+        ])}
+      />
       <Breadcrumbs items={[{ label: "Work", href: "/work" }, { label: project.title }]} />
 
       <header className="border-b border-line pb-8">
@@ -112,8 +120,8 @@ export default async function WorkDetailPage({
       <div className="my-8">
         <ImageMask aspectRatio="16 / 9" className="border border-line bg-surface">
           <Image
-            src={getProjectImage(project.slug, project.title).src}
-            alt={getProjectImage(project.slug, project.title).alt}
+            src={heroImg.src}
+            alt={heroImg.alt}
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 90vw"
@@ -169,11 +177,32 @@ export default async function WorkDetailPage({
         {/* Right: Technical Narrative */}
         <div className="lg:col-span-8 space-y-8">
           <section>
-            <h2 className="label text-xs mb-2">Scope & Context</h2>
+            <h2 className="label text-xs mb-2">Scope &amp; Context</h2>
             <p className="text-[var(--text)] leading-relaxed">
               {project.summary}
             </p>
           </section>
+
+          {(project.problem || project.solution) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {project.problem && (
+                <section className="border border-line bg-surface p-5">
+                  <h2 className="label text-xs text-[var(--ht-blue)] mb-2">Problem</h2>
+                  <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+                    {project.problem}
+                  </p>
+                </section>
+              )}
+              {project.solution && (
+                <section className="border border-line bg-surface p-5">
+                  <h2 className="label text-xs text-[var(--ht-blue)] mb-2">Solution</h2>
+                  <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+                    {project.solution}
+                  </p>
+                </section>
+              )}
+            </div>
+          )}
 
           {project.caseStudy && (
             <section className="border border-line bg-surface p-6">
@@ -185,10 +214,10 @@ export default async function WorkDetailPage({
           )}
 
           <section>
-            <h2 className="label text-xs mb-2">Engineering Decisions</h2>
+            <h2 className="label text-xs mb-2">Engineering Approach</h2>
             <p className="text-[var(--text-2)] leading-relaxed text-sm">
-              Architecture was structured around clear domain boundaries, schema validation at the
-              API edge, and predictable hand-over documentation.
+              {project.engineeringApproach ||
+                "Architecture was structured around clear domain boundaries, schema validation at the API edge, and predictable hand-over documentation."}
             </p>
           </section>
 

@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { MethodologyScroll } from "@/components/sections/MethodologyScroll";
+import { buildMetadata, getSiteUrl } from "@/lib/seo";
+import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Approach & Methodology — Engineering Process",
+export const metadata: Metadata = buildMetadata({
+  title: "Engineering Approach & Delivery Process",
   description:
-    "Four inspectable stages: Discover, Architect, Engineer, and Deliver. Transparent technical development with working milestones.",
-  alternates: {
-    canonical: "/approach",
-  },
-  openGraph: {
-    title: "Approach & Methodology — HafTech",
-    description:
-      "Four inspectable stages: Discover, Architect, Engineer, and Deliver. Transparent technical development with working milestones.",
-  },
-};
+    "Four inspectable software delivery stages at HafTech: Discover, Architect, Engineer, and Deliver — built for Nigerian and remote global teams.",
+  path: "/approach",
+});
 
 export default function ApproachPage() {
+  const siteUrl = getSiteUrl();
+
   return (
     <div className="wrap section">
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: siteUrl },
+          { name: "Approach", url: `${siteUrl}/approach` },
+        ])}
+      />
       <SectionStrip n="01" name="Engineering Methodology" />
 
       <div className="max-w-3xl">

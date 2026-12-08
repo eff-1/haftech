@@ -30,3 +30,7 @@ yarn-error.log*
 
 # Vercel
 .vercel
+
+# Runtime local CMS & upload scratch data
+/data/
+/public/media/uploads/

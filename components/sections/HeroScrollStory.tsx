@@ -11,7 +11,7 @@ import {
 } from "./HeroTornPaths";
 import { ScrollFrameCanvas } from "./ScrollFrameCanvas";
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 function useHasMounted() {
   return useSyncExternalStore(
     emptySubscribe,
@@ -23,7 +23,7 @@ function useHasMounted() {
 type HeroShapeMode = "torn" | "blob";
 
 function subscribeShapeMode() {
-  return () => {};
+  return () => { };
 }
 
 function getClientShapeMode(): HeroShapeMode {
@@ -137,7 +137,7 @@ function MobileStoryBlock({
         const vid = videoRef.current;
         if (vid) {
           if (visible) {
-            vid.play().catch(() => {});
+            vid.play().catch(() => { });
           } else {
             vid.pause();
           }
@@ -339,7 +339,7 @@ function MobileStickyHero({ isBlob }: { isBlob: boolean }) {
           <div className="relative min-h-[108px] sm:min-h-[120px]">
             {HERO_STEPS.map((step, idx) => {
               const isCurrent = idx === stepIdx;
-              const Tag = idx === 0 ? "h1" : "h2";
+              const Tag = "h2";
               // Kinetic horizontal alignment shift across steps so mobile typography feels in motion
               const alignClass =
                 idx === 1 || idx === 3 ? "text-center" : idx === 2 ? "text-right" : "text-left";
@@ -354,8 +354,8 @@ function MobileStickyHero({ isBlob }: { isBlob: boolean }) {
                     transform: isCurrent
                       ? "translate3d(0, 0, 0)"
                       : idx < stepIdx
-                      ? `translate3d(${hiddenSlideX}px, -14px, 0)`
-                      : `translate3d(${-hiddenSlideX}px, 14px, 0)`,
+                        ? `translate3d(${hiddenSlideX}px, -14px, 0)`
+                        : `translate3d(${-hiddenSlideX}px, 14px, 0)`,
                     transition:
                       "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
                     pointerEvents: isCurrent ? "auto" : "none",
@@ -399,9 +399,8 @@ function MobileStickyHero({ isBlob }: { isBlob: boolean }) {
         <div className="relative z-10 w-full my-auto py-1">
           <div
             ref={frameCardRef}
-            className={`relative mx-auto w-full max-w-[430px] ${
-              isBlob ? "aspect-[16/13]" : "aspect-[16/12]"
-            } will-change-transform`}
+            className={`relative mx-auto w-full max-w-[430px] ${isBlob ? "aspect-[16/13]" : "aspect-[16/12]"
+              } will-change-transform`}
             style={{
               filter:
                 "drop-shadow(0 14px 24px rgba(22, 24, 20, 0.11)) drop-shadow(0 2px 6px rgba(22, 24, 20, 0.06))",
@@ -884,9 +883,8 @@ export function HeroScrollStory() {
                   </div>
 
                   <div
-                    className={`relative ${
-                      isBlob ? "aspect-[16/12.8]" : "aspect-[16/11.5]"
-                    } max-h-[82vh] w-full`}
+                    className={`relative ${isBlob ? "aspect-[16/12.8]" : "aspect-[16/11.5]"
+                      } max-h-[82vh] w-full`}
                     style={{
                       filter:
                         "drop-shadow(0 18px 34px rgba(22, 24, 20, 0.12)) drop-shadow(0 3px 8px rgba(22, 24, 20, 0.07))",

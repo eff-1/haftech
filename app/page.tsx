@@ -1,5 +1,22 @@
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Hero } from "@/components/sections/Hero";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "HafTech — Software Development Company in Lagos, Nigeria & Global Studio",
+  description:
+    "Software development company in Nigeria (Lagos) engineering custom software, SaaS platforms, web applications, backend systems, and business automation for startups and global teams.",
+  path: "/",
+  keywords: [
+    "HafTech",
+    "software development company in Nigeria",
+    "software development company in Lagos",
+    "web development company in Nigeria",
+    "SaaS development company",
+    "custom software development",
+  ],
+});
 
 const Philosophy = dynamic(() => import("@/components/sections/Philosophy").then((m) => m.Philosophy));
 const Capabilities = dynamic(() => import("@/components/sections/Capabilities").then((m) => m.Capabilities));

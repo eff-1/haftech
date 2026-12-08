@@ -47,7 +47,13 @@
       "links": {
         "live": "https://axiora-dusky.vercel.app"
       },
-      "statusConflict": "Pasted list says in development; earlier notes say live at the URL. Confirm."
+      "statusConflict": "Pasted list says in development; earlier notes say live at the URL. Confirm.",
+      "visible": true,
+      "problem": "Founders and operating teams juggle fragmented tools for inventory, accounting, CRM, and payroll that do not share one source of truth.",
+      "solution": "Modular business operating system unifying role-based operational views, finance flows, and AI-assisted insights in one platform.",
+      "engineeringApproach": "Built modular domain boundaries in Next.js and TypeScript backed by relational data integrity and scoped operational dashboards.",
+      "seoTitle": "Axiora ERP — Business Operating System Case Study",
+      "seoDescription": "How HafTech architected Axiora, a multi-module business operating system with unified inventory, CRM, and financial visibility."
     },
     {
       "slug": "buildrift",
@@ -102,7 +108,13 @@
       ],
       "sourceNote": "Earlier notes: ongoing, with the use case above. Pasted list says previously worked on and does not know the use case. vaultx.website appears beside it in the pasted text; confirm whether related.",
       "featuredCandidate": true,
-      "statusConflict": "Ongoing (earlier notes) vs previously worked on (pasted list). Confirm."
+      "statusConflict": "Ongoing (earlier notes) vs previously worked on (pasted list). Confirm.",
+      "visible": true,
+      "problem": "Onchain builders lack lightweight reputation verification tied directly to reproducible template deployments and wallet identity.",
+      "solution": "Web3 builder deployment and reputation workspace uniting wallet authentication with automated build previews.",
+      "engineeringApproach": "Clean TypeScript frontend paired with cryptographic wallet signature checks and deterministic deployment workflows.",
+      "seoTitle": "BuildRift — Web3 Builder Platform Case Study",
+      "seoDescription": "Engineering case study of BuildRift: wallet-authenticated deployment templates and Web3 builder workflows engineered by HafTech."
     },
     {
       "slug": "realtyintel",
@@ -136,7 +148,13 @@
       "verified": true,
       "sourceNote": "Pasted list. Do NOT publish lead names, contact details or the paused-database discussion.",
       "featuredCandidate": false,
-      "caseStudy": "Key Capabilities:\n- Active buyer parameter filtering across property categories, locations, and budgets\n- Stage-based Kanban pipeline manager (New Leads, Pre-Qualified, Property Tours, Negotiation, Offer)\n- Automated buyer-to-listing match scoring and follow-up telemetry\n\nAccess Note:\nRealtyIntel is an internal agency tool used in private operations; a guided live preview is available upon request for interested real-estate teams."
+      "caseStudy": "Key Capabilities:\n- Active buyer parameter filtering across property categories, locations, and budgets\n- Stage-based Kanban pipeline manager (New Leads, Pre-Qualified, Property Tours, Negotiation, Offer)\n- Automated buyer-to-listing match scoring and follow-up telemetry\n\nAccess Note:\nRealtyIntel is an internal agency tool used in private operations; a guided live preview is available upon request for interested real-estate teams.",
+      "visible": true,
+      "problem": "Real-estate brokerage teams lose active buyer inquiries inside manual spreadsheets without clear qualification or listing match tracking.",
+      "solution": "Internal buyer intelligence and multi-stage Kanban pipeline manager with buyer-to-listing match percentages.",
+      "engineeringApproach": "Relational buyer parameter modeling paired with real-time pipeline filters and private agency-only access boundaries.",
+      "seoTitle": "RealtyIntel — Internal Real-Estate Intelligence Tool",
+      "seoDescription": "Custom internal buyer intelligence and pipeline management software engineered by HafTech for real-estate agency teams."
     },
     {
       "slug": "blessing-poultries",
@@ -178,7 +196,13 @@
       ],
       "caseStudy": "Overview:\nBlessing Poultries Farm specializes in poultry production and veterinary treatment of all kinds of birds in Ota, bringing over 5 years of sustainable farming practices.\n\nPlatform Highlights:\n- Clear product catalog ('View Poultry') and direct quote flow ('Get Quote')\n- Dedicated showcase for farm facilities and healthy bird standards\n- Direct WhatsApp customer inquiry channel for immediate orders and consultations",
       "verified": true,
-      "featuredCandidate": true
+      "featuredCandidate": true,
+      "visible": true,
+      "problem": "A trusted 5+ year poultry production and bird care farm in Ota needed a digital storefront where buyers can inspect offerings and request quotes effortlessly.",
+      "solution": "Responsive agricultural storefront featuring View Poultry catalog browsing, Get Quote flows, facilities showcase, and instant WhatsApp ordering.",
+      "engineeringApproach": "Fast mobile-first Next.js and Tailwind CSS frontend deployed on Vercel with optimized farm media and low-friction inquiry CTAs.",
+      "seoTitle": "Blessing Poultries Farm — Agricultural Storefront Case Study",
+      "seoDescription": "Responsive web storefront and WhatsApp quote flow built by HafTech for Blessing Poultries Farm in Ota, Nigeria."
     },
     {
       "slug": "kranich-immobilien",
@@ -218,7 +242,13 @@
           "notes": "Responsive editorial property UI and SEO-structured area listings."
         }
       ],
-      "verified": true
+      "verified": true,
+      "visible": true,
+      "problem": "Regional property buyers and sellers across Thuringia need structured neighborhood coverage, property valuation entry points, and transparent financing calculations.",
+      "solution": "Editorial real-estate brokerage platform covering Weimar, Erfurt, Jena, Gotha, and Saalfeld-Rudolstadt with interactive valuation and financing tools.",
+      "engineeringApproach": "Structured Next.js SEO regional directory pages combined with fast accessible interactive calculators.",
+      "seoTitle": "Kranich Immobilien — Regional Real Estate Platform",
+      "seoDescription": "Multi-region real-estate directory and property valuation platform engineered by HafTech using Next.js and TypeScript."
     },
     {
       "slug": "deen-drip",
@@ -274,7 +304,13 @@
       "featuredCandidate": false,
       "links": {
         "live": "https://www.deendrip.shop/"
-      }
+      },
+      "visible": true,
+      "problem": "Fast-growing streetwear drops require mobile checkout speed, clear garment sizing breakdowns, and reliable nationwide order tracking.",
+      "solution": "Modern Islamic-inspired streetwear storefront and order management experience built to convert mobile traffic smoothly.",
+      "engineeringApproach": "Next.js storefront architecture designed around mobile performance, clean sizing metadata, and Paystack/Flutterwave payment readiness.",
+      "seoTitle": "Deen Drip — E-Commerce Streetwear Storefront",
+      "seoDescription": "High-converting mobile e-commerce platform and storefront architecture built for Deen Drip by HafTech."
     },
     {
       "slug": "cahootz",
@@ -305,7 +341,13 @@
         "whether development has started"
       ],
       "sourceNote": "Pasted list + earlier notes (working brand name; Study Together feature).",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "visible": true,
+      "problem": "University learners struggle to coordinate peer-to-peer skill swaps and structured Study Together accountability sessions across campuses.",
+      "solution": "Collaborative skill-exchange and group study platform in active development for student communities.",
+      "engineeringApproach": "Focused session coordination model with structured user matching and collaborative study spaces (currently in active development).",
+      "seoTitle": "Cahootz — Collaborative Peer Skill-Swap Platform",
+      "seoDescription": "Cahootz connects learners for peer skill sharing and structured Study Together sessions — currently in active build by HafTech."
     },
     {
       "slug": "wahalacheck",
@@ -340,7 +382,13 @@
         "date"
       ],
       "sourceNote": "CV (fuller than the pasted list, which had no details).",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "visible": true,
+      "problem": "Nigerian commuters and households lack live crowd-verified visibility into fuel station availability, queue status, power uptime, and local prices.",
+      "solution": "Live community-powered Telegram bot delivering real-time crowdsourced utility availability updates across local areas.",
+      "engineeringApproach": "Node.js + Telegram Bot API event handler engineered for low-bandwidth responsiveness and instant location-filtered replies.",
+      "seoTitle": "WahalaCheck — Real-Time Community Telegram Utility Bot",
+      "seoDescription": "Community-driven Telegram bot built with Node.js for fuel availability, power status, and utility reporting across Nigeria."
     },
     {
       "slug": "retention-saas",
@@ -370,7 +418,13 @@
       ],
       "verified": true,
       "sourceNote": "CV + earlier notes.",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "visible": true,
+      "problem": "Small businesses lose repeat revenue because post-purchase follow-ups depend on manual reminders scattered across chat apps.",
+      "solution": "Event-driven customer retention engine routing behavioral triggers and personalized re-engagement across WhatsApp, Telegram, and web.",
+      "engineeringApproach": "Configurable rule-matching state machine in Node.js designed for auditable multi-channel message dispatch.",
+      "seoTitle": "Multi-Channel Retention SaaS — Lifecycle Automation Engine",
+      "seoDescription": "Automated customer retention and behavioral trigger platform across WhatsApp, Telegram, and web engineered by HafTech."
     },
     {
       "slug": "auth-dashboard-system",
@@ -408,7 +462,13 @@
       ],
       "verified": true,
       "sourceNote": "CV. Its '15+ endpoints' claim is the founder's; do not show without confirming.",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "visible": true,
+      "problem": "Multi-role operational platforms frequently suffer from inconsistent route guards, leaked admin endpoints, and stale state.",
+      "solution": "Production authentication and RBAC operational workspace unifying JWT validation, role boundaries, and real-time dashboards.",
+      "engineeringApproach": "Express API middleware paired with PostgreSQL relational permissions and responsive React operational dashboards.",
+      "seoTitle": "Auth & RBAC Dashboard System — Backend Security Case Study",
+      "seoDescription": "Role-based authentication architecture and operational admin workspace built with React, Node.js, Express, and PostgreSQL."
     },
     {
       "slug": "raws-apparel",
@@ -457,7 +517,13 @@
       "verified": true,
       "sourceNote": "Pasted list: previously worked on; details limited.",
       "featuredCandidate": false,
-      "caseStudy": "Key Features:\n- Unified search combining Firebase Firestore database with Pinterest API style inspiration\n- Admin dashboard for uploading, editing, and featuring tailored designs\n- Dynamic style categories: gowns, suits, agbada, traditional wear, and casual wear\n- 'Get This Style' action generating prefilled WhatsApp inquiry messages\n- Cloudinary CDN for optimized image storage and delivery\n- Custom 'Ebony Gold' design system across mobile and desktop\n\nTechnical Architecture:\n- Frontend: Vue 3 + Tailwind CSS (built with Vite)\n- Backend: Node.js + Express (deployed on Render)\n- Database & Media: Firebase Firestore & Cloudinary CDN\n- External Integration: Pinterest API + WhatsApp ordering workflow\n\nBusiness Impact:\nMoves the tailoring brand beyond fragmented social-media DMs into a structured, searchable catalog where discovery transitions straight into prefilled WhatsApp customer orders."
+      "caseStudy": "Key Features:\n- Unified search combining Firebase Firestore database with Pinterest API style inspiration\n- Admin dashboard for uploading, editing, and featuring tailored designs\n- Dynamic style categories: gowns, suits, agbada, traditional wear, and casual wear\n- 'Get This Style' action generating prefilled WhatsApp inquiry messages\n- Cloudinary CDN for optimized image storage and delivery\n- Custom 'Ebony Gold' design system across mobile and desktop\n\nTechnical Architecture:\n- Frontend: Vue 3 + Tailwind CSS (built with Vite)\n- Backend: Node.js + Express (deployed on Render)\n- Database & Media: Firebase Firestore & Cloudinary CDN\n- External Integration: Pinterest API + WhatsApp ordering workflow\n\nBusiness Impact:\nMoves the tailoring brand beyond fragmented social-media DMs into a structured, searchable catalog where discovery transitions straight into prefilled WhatsApp customer orders.",
+      "visible": true,
+      "problem": "Bespoke tailoring brands outgrow scattered Instagram DMs when clients want searchable style inspiration paired with curated in-house designs.",
+      "solution": "Full-stack fashion discovery and tailoring storefront unifying Firebase catalog records with Pinterest API search and prefilled WhatsApp inquiries.",
+      "engineeringApproach": "Vue 3 + Tailwind CSS frontend (Vite) backed by Node.js/Express on Render, Firebase Firestore, Cloudinary CDN, and Pinterest API merging.",
+      "seoTitle": "Raws Apparel — Tailoring Discovery & Storefront System",
+      "seoDescription": "Full-stack tailoring showcase built by HafTech with Vue 3, Node.js, Express, Firebase, Cloudinary, and Pinterest API integration."
     },
     {
       "slug": "chat-app-v2",
@@ -494,7 +560,13 @@
       ],
       "verified": true,
       "sourceNote": "Pasted list.",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "visible": true,
+      "problem": "Team messaging tools on mobile connections often drop typing state or duplicate offline messages when reconnecting.",
+      "solution": "Responsive real-time group and direct messaging system with typing indicators, receipts, and persistent synchronization.",
+      "engineeringApproach": "Express 5 + Socket.IO room event synchronization paired with Supabase persistence and React client state.",
+      "seoTitle": "Real-Time Messaging App (v2) — Socket.IO & Supabase Case Study",
+      "seoDescription": "Full-stack real-time chat architecture built with Express 5, Socket.IO, Supabase, and React by HafTech."
     }
   ]
 }

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://haftech.site";
+  const baseUrl = getSiteUrl();
   const isPreview = process.env.NEXT_PUBLIC_SHOW_UNVERIFIED === "true";
 
   if (isPreview) {
@@ -17,9 +18,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/"],
+      // Keep internal endpoints and private routes out of crawl budgets without leaking secret slugs
+      disallow: ["/api/", "/internal-console/", "/admin/"],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }
 

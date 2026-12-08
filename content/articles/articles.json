@@ -1,0 +1,52 @@
+{
+  "articles": [
+    {
+      "slug": "payment-webhook-reliability-nigerian-ecommerce",
+      "title": "Designing Payment & Webhook Reliability for Nigerian E-Commerce",
+      "excerpt": "Why client-side checkout callbacks drop orders on unstable networks — and how idempotent Paystack and Flutterwave webhook state machines prevent revenue leaks.",
+      "category": "Backend Engineering",
+      "status": "published",
+      "coverImage": "/media/deendrip-hero.webp",
+      "altText": "Modern e-commerce architecture illustration from HafTech",
+      "author": "Faruq Ariyo",
+      "publishedAt": "2026-11-18T10:00:00Z",
+      "updatedAt": "2026-12-08T10:00:00Z",
+      "seoTitle": "Payment & Webhook Reliability for Nigerian E-Commerce Apps",
+      "seoDescription": "Practical backend architecture for Paystack and Flutterwave webhooks, idempotent order state updates, and mobile network resilience in Nigeria.",
+      "readingTime": "6 min read",
+      "content": "## The Client Callback Trap\n\nIn many early web storefronts built across Lagos and broader Nigerian markets, order confirmation relies solely on the browser returning cleanly from a payment gateway modal. When mobile data fluctuates mid-redirect or a user closes the tab seconds after debit, money clears in Paystack or Flutterwave while the storefront database never flips the order to paid.\n\n## The Three-Layer Safeguard\n\nAt HafTech, every commercial checkout pipeline enforces three server-side guarantees:\n\n1. **Signed Webhook Source Verification**: Verify the `x-paystack-signature` HMAC SHA-512 digest on the raw request body before parsing JSON.\n2. **Database-Level Idempotency Keys**: Track `payment_reference` as a unique constraint in PostgreSQL or Firestore so duplicate webhook retries never duplicate inventory decrements or confirmation emails.\n3. **Active Reconciliation Poll**: For pending orders older than three minutes, run a background verification query against the gateway verify endpoint before expiring stock.\n\n## Designing for Direct Sales Velocity\n\nFor brands bridging digital catalogs with WhatsApp customer teams (such as tailored apparel stores or agricultural supply portals), structured order states prevent lost messages and speed up dispatch confirmation without manual reconciliation."
+    },
+    {
+      "slug": "scoping-mvp-software-without-rewrite-debt",
+      "title": "How Startups Can Scope an MVP Software System Without Rewrite Debt",
+      "excerpt": "Shipping fast does not require abandoning database integrity or boundary discipline. A founder guide to scoping custom software in Lagos and remotely.",
+      "category": "SaaS Development",
+      "status": "published",
+      "coverImage": "/media/axiora-dashboard.webp",
+      "altText": "Structured multi-module SaaS architecture preview",
+      "author": "Faruq Ariyo",
+      "publishedAt": "2026-11-28T09:00:00Z",
+      "updatedAt": "2026-12-08T10:00:00Z",
+      "seoTitle": "Scoping MVP Software Without Rewrite Debt — Startup Engineering Guide",
+      "seoDescription": "How startup founders in Nigeria and remote teams can scope custom SaaS MVPs cleanly using modular monoliths, strict schemas, and phased delivery.",
+      "readingTime": "5 min read",
+      "content": "## Why Most MVPs Fail Six Months After Launch\n\nFounders are often pushed toward two extremes: either months of premature microservices orchestration before a single paying user signs up, or rushed no-architecture code that collapses as soon as roles, billing, and multi-tenant queries arrive.\n\n## The Pragmatic Middle Ground\n\nBefore writing interface code in our Discover and Architect phases, we lock down three structural pillars:\n\n- **Clear Core Domain Entities**: Define users, tenants, permissions, and primary audit states in a relational schema from week one.\n- **Runtime Contract Boundaries**: Validate every API route with explicit Zod schemas so frontend assumptions cannot corrupt database state.\n- **Modular Monolith First**: Keep frontend, API routes, and worker logic within one clean TypeScript repository until real scale profiles warrant split services.\n\n## Measurable Progress Every Week\n\nWhen scope is documented in plain language and broken into inspectable previews, non-technical founders stay completely in control of trade-offs, timeline, and budget."
+    },
+    {
+      "slug": "turning-manual-operations-into-custom-internal-tools",
+      "title": "Replacing Fragile Spreadsheets with Custom Internal Software",
+      "excerpt": "How Nigerian agencies, wholesalers, and fast-growing operations gain visibility by moving pipeline tracking and follow-ups from ad-hoc sheets to bespoke tools.",
+      "category": "Technology in Nigeria",
+      "status": "published",
+      "coverImage": "/media/realtyintel-dashboard.webp",
+      "altText": "Internal real-estate pipeline management dashboard preview",
+      "author": "Faruq Ariyo",
+      "publishedAt": "2026-12-04T11:00:00Z",
+      "updatedAt": "2026-12-08T10:00:00Z",
+      "seoTitle": "Replacing Spreadsheets with Custom Internal Tools in Nigeria",
+      "seoDescription": "Learn when growing businesses in Lagos should replace disconnected spreadsheets with role-based internal tools, lead pipelines, and automated alerts.",
+      "readingTime": "5 min read",
+      "content": "## Hidden Cost of Spreadsheet Operations\n\nAlmost every growing agency or wholesale supplier begins with shared spreadsheets and WhatsApp groups. At ten transactions a week, it works. At two hundred active buyer inquiries across five staff members, rows get overwritten, follow-ups slip through the cracks, and management has zero real-time visibility.\n\n## Signs You Need Custom Internal Tooling\n\nConsider commissioning dedicated operational software when you notice:\n\n- Staff asking each other on chat what status a customer inquiry is currently in.\n- Different departments maintaining conflicting copies of inventory or client contact sheets.\n- Onboarding new hires requires weeks of explaining informal manual rules.\n\n## Engineered Around Your Exact Workflow\n\nSystems like RealtyIntel (built for private internal buyer qualification and property matching) work because they enforce your exact pipeline rules, surface matching leads automatically, and log updates cleanly without licensing dozens of unused SaaS modules."
+    }
+  ]
+}

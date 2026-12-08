@@ -5,12 +5,12 @@ export const copy = {
   // VOICE (decided): "we" for studio copy (collaborators join seasonally), "I" on /founder.
   // Never state team size, names or headcount; project pages credit people explicitly (doc 08).
   description:
-    "HafTech is a software studio led by Faruq Ariyo. We design and engineer digital products, intelligent systems and software experiences.",
+    "HafTech is a software development company in Lagos, Nigeria serving local businesses and remote international teams. We engineer custom software, web applications, SaaS platforms, and automation systems.",
   hero: {
-    label: "Studio · Founder-led · Software engineering",
+    label: "Studio · Lagos, Nigeria · Software engineering",
     h1: ["Ideas deserve more than execution.", "They deserve engineering."],
     support:
-      "We design and engineer digital products, intelligent systems and software experiences that help ambitious businesses move forward.",
+      "We are a software development studio in Nigeria engineering custom software, SaaS platforms, web applications, and APIs for ambitious startups and businesses locally and remotely.",
   },
   closing: "Have something worth building?",
 };

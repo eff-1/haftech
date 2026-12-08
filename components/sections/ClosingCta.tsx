@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { copy } from "@/content/copy";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { ClosingBrief } from "@/components/sections/ClosingBrief";
@@ -63,7 +64,17 @@ export function ClosingCta() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-[var(--text-2)] max-w-xl leading-relaxed">
-            Start a guided brief or message us directly.
+            Custom software development, SaaS platforms, web applications, and API automation built
+            from Lagos, Nigeria for local businesses and remote teams worldwide.
+          </p>
+          <p className="mt-2 font-mono text-xs text-[var(--text-2)]">
+            <Link href="/lagos" className="text-[var(--ht-blue)] hover:underline no-underline">
+              Lagos &amp; Nigeria Practice
+            </Link>{" "}
+            ·{" "}
+            <Link href="/insights" className="text-[var(--ht-blue)] hover:underline no-underline">
+              Engineering Insights
+            </Link>
           </p>
         </div>
 
