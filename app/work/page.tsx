@@ -108,17 +108,44 @@ export default function WorkPage() {
                     ))}
                   </div>
 
-                  <div className="mt-6">
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
                     <Link
                       href={`/work/${p.slug}`}
                       className="label text-xs inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
                     >
                       View project specifications →
                     </Link>
+                    {p.links?.live ? (
+                      <a
+                        href={p.links.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="label text-xs inline-flex items-center gap-1 text-[var(--text-2)] hover:text-[var(--text)]"
+                      >
+                        Live URL ↗
+                      </a>
+                    ) : p.slug === "realtyintel" ? (
+                      <span className="label text-[11px] text-[var(--ht-concrete)]">
+                        Private preview on request
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </article>
             ))}
+
+            <div className="mt-4 border border-dashed border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <span className="label text-xs text-[var(--ht-blue)]">And More Builds</span>
+                <p className="mt-1.5 text-sm text-[var(--text-2)] max-w-xl">
+                  This index highlights verified client deliveries — we have shipped additional internal tools,
+                  automation pipelines, and domain web apps across 5+ years of practice.
+                </p>
+              </div>
+              <Link href="/contact" className="btn btn-secondary text-xs font-mono uppercase tracking-wider shrink-0" style={{ textDecoration: "none" }}>
+                Request full archive →
+              </Link>
+            </div>
           </div>
         )}
       </div>

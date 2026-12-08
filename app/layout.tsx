@@ -3,6 +3,7 @@ import "../styles/globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BuildLineRail } from "@/components/layout/BuildLineRail";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { StudioPreloader } from "@/components/layout/StudioPreloader";
 import { copy } from "@/content/copy";
 import { JsonLd, getOrganizationJsonLd, getWebSiteJsonLd } from "@/components/seo/JsonLd";
@@ -51,11 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         <StudioPreloader />
+        <PageAtmosphere />
         <SmoothScroll>
           <a className="skip-link" href="#main">Skip to content</a>
           <BuildLineRail />
           <SiteNav />
-          <main id="main">{children}</main>
+          <main id="main" className="relative z-10">{children}</main>
           <SiteFooter />
         </SmoothScroll>
       </body>

@@ -18,8 +18,23 @@ export function BuildLineRail() {
         ? hero.getBoundingClientRect().bottom > window.innerHeight * 0.15
         : false;
 
+      const showcase = document.getElementById("selected-work");
+      const inShowcase = showcase
+        ? (() => {
+            const r = showcase.getBoundingClientRect();
+            return r.top < window.innerHeight * 0.72 && r.bottom > window.innerHeight * 0.28;
+          })()
+        : false;
+
+      const closing = document.getElementById("closing-contact");
+      const inClosingOrFooter = closing
+        ? closing.getBoundingClientRect().top < window.innerHeight * 0.65
+        : false;
+
+      const hideRail = inHero || inShowcase || inClosingOrFooter;
+
       if (railRef.current) {
-        railRef.current.style.opacity = inHero ? "0" : reducedMotion ? "0.3" : "0.7";
+        railRef.current.style.opacity = hideRail ? "0" : reducedMotion ? "0.3" : "0.7";
       }
 
       if (reducedMotion) return;
@@ -33,7 +48,7 @@ export function BuildLineRail() {
       }
       if (headRef.current) {
         headRef.current.style.top = `${progress * 100}%`;
-        headRef.current.style.opacity = !inHero && progress > 0.02 ? "1" : "0";
+        headRef.current.style.opacity = !hideRail && progress > 0.02 ? "1" : "0";
       }
     };
 

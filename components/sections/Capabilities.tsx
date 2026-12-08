@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { SectionStrip } from "@/components/ui/SectionStrip";
+import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 const CAPABILITY_ROWS = [
   {
@@ -85,11 +86,32 @@ export function Capabilities() {
   };
 
   return (
-    <section className="relative border-b border-line bg-[var(--bg)] py-16 sm:py-24" aria-labelledby="capabilities-h2">
+    <section className="relative border-b border-line bg-[var(--bg)]/85 py-16 sm:py-24 overflow-hidden" aria-labelledby="capabilities-h2">
+      {/* Bounded Organic Amoeba Accent (matching Contact card aesthetic cleanly inside border) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <svg
+          viewBox="0 0 600 600"
+          className="ambient-curve-drift absolute -left-16 bottom-8 w-[240px] sm:w-[400px] h-auto opacity-[0.08]"
+          fill="none"
+        >
+          <path
+            d="M140,68 C264,22 412,92 486,214 C554,326 522,478 394,524 C266,570 118,504 72,380 C26,256 36,106 140,68 Z"
+            fill="var(--ht-blue)"
+          />
+          <path
+            d="M190,118 C294,84 402,140 448,236 C494,332 458,438 354,468 C250,498 142,438 114,344 C86,250 112,144 190,118 Z"
+            stroke="var(--ht-blue-hl)"
+            strokeWidth="1.4"
+          />
+        </svg>
+      </div>
       <div className="wrap relative z-10 w-full">
-        <SectionStrip n="02" name="Capabilities" />
+        <RevealOnScroll>
+          <SectionStrip n="02" name="Capabilities" />
+        </RevealOnScroll>
 
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-6 mb-12 border-b border-line pb-6 gap-4">
+        <RevealOnScroll delayMs={60}>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-6 mb-12 border-b border-line pb-6 gap-4">
           <div>
             <h2
               id="capabilities-h2"
@@ -113,17 +135,18 @@ export function Capabilities() {
             TAP TO INSPECT SPECIFICATION
           </span>
         </div>
+        </RevealOnScroll>
 
         {/* 7 Large Typographic Rows (Boska, step-5) */}
         <div className="divide-y divide-line border-b border-line">
-          {CAPABILITY_ROWS.map((row) => {
+          {CAPABILITY_ROWS.map((row, idx) => {
             const isOpen = openSlug === row.slug;
 
             return (
+              <RevealOnScroll key={row.slug} delayMs={Math.min(180, idx * 35)}>
               <div
-                key={row.slug}
                 className={`group transition-colors duration-200 py-2 ${
-                  isOpen ? "bg-surface/40" : ""
+                  isOpen ? "bg-surface/65" : ""
                 }`}
               >
                 <button
@@ -203,6 +226,7 @@ export function Capabilities() {
                   </div>
                 </div>
               </div>
+              </RevealOnScroll>
             );
           })}
         </div>

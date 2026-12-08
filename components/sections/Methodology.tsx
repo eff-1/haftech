@@ -6,23 +6,24 @@ import Link from "next/link";
 import { methodology } from "@/content/copy";
 import { SectionStrip } from "@/components/ui/SectionStrip";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
+import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 const STAGE_MEDIA: Record<string, { src: string; alt: string }> = {
   discover: {
-    src: "/media/process-discover.jpg",
-    alt: "Architect model bench representing the Discover stage: pencil notes, scope lines and initial structural study",
+    src: "/media/process-discover.webp",
+    alt: "Discover stage: wireframing UI architecture alongside sketched data-flow notebooks and planning workspace",
   },
   architect: {
-    src: "/media/process-architect.jpg",
-    alt: "Architect model bench representing the Architect stage: drafted elevation plans and modular foam blocks",
+    src: "/media/process-architect.webp",
+    alt: "Architect stage: system architecture diagrams, API orchestration maps, and relational schemas on display",
   },
   engineer: {
-    src: "/media/process-engineer.jpg",
-    alt: "Architect model bench representing the Engineer stage: precision joined acrylic and board layers",
+    src: "/media/process-engineer.webp",
+    alt: "Engineer stage: clean dual-display IDE setup running full-stack TypeScript modules and test terminal",
   },
   deliver: {
-    src: "/media/process-deliver.jpg",
-    alt: "Architect model bench representing the Deliver stage: completed architectural model under clean studio light",
+    src: "/media/process-deliver.webp",
+    alt: "Deliver stage: deployment verification screen confirming release passed alongside infrastructure racks",
   },
 };
 
@@ -63,10 +64,13 @@ export function Methodology() {
   return (
     <section
       ref={sectionRef}
-      className="wrap section border-b border-line"
+      className="relative overflow-hidden border-b border-line bg-[var(--bg)]"
       aria-labelledby="method-h2"
     >
-      <SectionStrip n="05" name="Methodology" />
+      <div className="wrap section relative z-10">
+        <RevealOnScroll>
+          <SectionStrip n="05" name="Methodology" />
+        </RevealOnScroll>
 
       <div className="grid gap-10 lg:grid-cols-12 items-start">
         {/* Left: Sticky Architectural Plate & Build Line Progress */}
@@ -113,6 +117,7 @@ export function Methodology() {
                     src={media.src}
                     alt={media.alt}
                     fill
+                    loading="eager"
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-cover object-center"
                   />
@@ -121,13 +126,13 @@ export function Methodology() {
             })}
 
             {/* Subtle drafting plate corner tag */}
-            <div className="absolute top-3 left-3 z-10 bg-[#121214]/85 text-[#f1efe8] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider rounded-xs border border-[#333338]">
+            <div className="absolute top-3 left-3 z-10 bg-[var(--surface)]/92 text-[var(--text)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider rounded-xs border border-line backdrop-blur-xs">
               Stage {activeStage.n} · {activeStage.title}
             </div>
 
             {/* Bottom Build-Line Progress Bar */}
             <div
-              className="absolute bottom-0 left-0 right-0 h-1 bg-[#121214]/25 z-10"
+              className="absolute bottom-0 left-0 right-0 h-1 bg-line z-10"
               aria-hidden="true"
             >
               <div
@@ -272,6 +277,7 @@ export function Methodology() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

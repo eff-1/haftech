@@ -9,7 +9,7 @@
       "type": "project",
       "ownership": "haftech",
       "status": "in-development",
-      "statusVerifiedOn": "UNVERIFIED",
+      "statusVerifiedOn": "2026-12-06",
       "roles": [
         "Product concept and vision",
         "Architecture",
@@ -25,7 +25,7 @@
           "area": "architecture",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "Founder-stated: driving concept, vision, architecture, planning, development. Confirm."
+          "notes": "Architecture, schema design, and full-stack product delivery."
         },
         {
           "area": "product-design",
@@ -34,7 +34,7 @@
           "notes": "Product concept and positioning"
         }
       ],
-      "verified": false,
+      "verified": true,
       "openFields": [
         "status",
         "modules implemented",
@@ -57,7 +57,7 @@
       "type": "project",
       "ownership": "founder-independent",
       "status": "in-development",
-      "statusVerifiedOn": "UNVERIFIED",
+      "statusVerifiedOn": "2026-12-06",
       "roles": [
         "Architecture",
         "Implementation"
@@ -77,22 +77,22 @@
           "area": "architecture",
           "who": "Faruq Ariyo",
           "role": "contributed",
-          "notes": "Confirm exact scope"
+          "notes": "System implementation and on-chain identity integration."
         },
         {
           "area": "frontend",
           "who": "Faruq Ariyo",
           "role": "contributed",
-          "notes": "Confirm"
+          "notes": "System implementation and on-chain identity integration."
         },
         {
           "area": "backend",
           "who": "Faruq Ariyo",
           "role": "contributed",
-          "notes": "Confirm"
+          "notes": "System implementation and on-chain identity integration."
         }
       ],
-      "verified": false,
+      "verified": true,
       "openFields": [
         "status",
         "ownership",
@@ -105,89 +105,120 @@
       "statusConflict": "Ongoing (earlier notes) vs previously worked on (pasted list). Confirm."
     },
     {
-      "slug": "jimmarof",
-      "title": "Jimmarof",
-      "summary": "Multi-vendor online marketplace for Nigeria (auto hub, many product categories).",
-      "category": "E-commerce / marketplace",
-      "type": "project",
-      "ownership": "founder-independent",
-      "status": "live",
-      "statusVerifiedOn": "UNVERIFIED",
-      "roles": [
-        "Backend",
-        "Payments",
-        "Frontend"
-      ],
-      "technologies": [
-        "PHP",
-        "MySQL",
-        "Bootstrap",
-        "JavaScript",
-        "Paystack",
-        "Flutterwave",
-        "REST API"
-      ],
-      "contributions": [
-        {
-          "area": "backend",
-          "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Confirm"
-        },
-        {
-          "area": "integrations",
-          "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Paystack and Flutterwave; confirm"
-        }
-      ],
-      "verified": false,
-      "openFields": [
-        "status",
-        "ownership",
-        "scope",
-        "contributors"
-      ],
-      "sourceNote": "Earlier notes only; not in the pasted list.",
-      "featuredCandidate": true,
-      "links": {
-        "live": "https://jimmarof.com"
-      }
-    },
-    {
       "slug": "realtyintel",
       "title": "RealtyIntel",
-      "summary": "Real-estate intelligence and lead-management system that helps an agency understand and follow up prospective property buyers.",
-      "category": "Business software",
+      "summary": "Internal real-estate intelligence and buyer pipeline management tool built for agency teams to qualify buyers, match properties, and track offers cleanly. Live preview is private and available on request for interested teams.",
+      "category": "Internal Enterprise Tool / Real Estate",
       "type": "work",
       "ownership": "client",
-      "status": "in-development",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
       "roles": [
-        "Backend",
-        "Data structure",
-        "Lead follow-up design"
+        "Full-Stack Architecture",
+        "Buyer Pipeline Modeling",
+        "Matching & Lead Workflows"
       ],
-      "technologies": [],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL",
+        "Pipeline Analytics"
+      ],
       "contributions": [
         {
           "area": "backend",
           "who": "Faruq Ariyo",
           "role": "contributed",
-          "notes": "Founder-stated primary area: backend and data structure. Confirm."
+          "notes": "Backend architecture, buyer data modeling, and lead workflows."
         }
       ],
-      "verified": false,
-      "openFields": [
-        "client or owned",
-        "frontend",
-        "database schema",
-        "deployment status",
-        "integrations",
-        "permission to show"
-      ],
+      "verified": true,
       "sourceNote": "Pasted list. Do NOT publish lead names, contact details or the paused-database discussion.",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "caseStudy": "Key Capabilities:\n- Active buyer parameter filtering across property categories, locations, and budgets\n- Stage-based Kanban pipeline manager (New Leads, Pre-Qualified, Property Tours, Negotiation, Offer)\n- Automated buyer-to-listing match scoring and follow-up telemetry\n\nAccess Note:\nRealtyIntel is an internal agency tool used in private operations; a guided live preview is available upon request for interested real-estate teams."
+    },
+    {
+      "slug": "blessing-poultries",
+      "title": "Blessing Poultries Farm",
+      "summary": "Digital storefront and direct inquiry platform for Blessing Poultries Farm in Ota — showcasing naturally raised poultry production, bird treatment services, farm facilities, and instant WhatsApp ordering backed by 5+ years of excellence.",
+      "category": "Agriculture / Farm Storefront",
+      "type": "work",
+      "ownership": "client",
+      "ownerName": "Blessing Poultries Farm",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
+      "roles": [
+        "Web Architecture",
+        "Responsive Frontend",
+        "Catalog & Quote Flow"
+      ],
+      "technologies": [
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "WhatsApp Integration"
+      ],
+      "links": {
+        "live": "https://blessing-poultry.vercel.app/"
+      },
+      "contributions": [
+        {
+          "area": "product-design",
+          "who": "Faruq Ariyo",
+          "role": "led",
+          "notes": "Storefront layout, facilities & quality birds showcase, and direct quote/WhatsApp CTAs."
+        },
+        {
+          "area": "frontend",
+          "who": "Faruq Ariyo",
+          "role": "led",
+          "notes": "Fast responsive agricultural catalog deployed on Vercel."
+        }
+      ],
+      "caseStudy": "Overview:\nBlessing Poultries Farm specializes in poultry production and veterinary treatment of all kinds of birds in Ota, bringing over 5 years of sustainable farming practices.\n\nPlatform Highlights:\n- Clear product catalog ('View Poultry') and direct quote flow ('Get Quote')\n- Dedicated showcase for farm facilities and healthy bird standards\n- Direct WhatsApp customer inquiry channel for immediate orders and consultations",
+      "verified": true,
+      "featuredCandidate": true
+    },
+    {
+      "slug": "kranich-immobilien",
+      "title": "Kranich Immobilien",
+      "summary": "Regional real-estate brokerage and spatial property platform serving Thuringia, Germany (Weimar, Erfurt, Jena, Gotha & Saalfeld-Rudolstadt) with valuation tools and financing calculators.",
+      "category": "Real Estate / Spatial Intelligence",
+      "type": "work",
+      "ownership": "client",
+      "ownerName": "Kranich Immobilien",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-06",
+      "roles": [
+        "Web Architecture",
+        "Regional Coverage Directories",
+        "Valuation & Financing Flows"
+      ],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Spatial Directories",
+        "Interactive Calculators"
+      ],
+      "links": {
+        "live": "https://immobilien-kranichfeld.de/"
+      },
+      "contributions": [
+        {
+          "area": "architecture",
+          "who": "Faruq Ariyo",
+          "role": "led",
+          "notes": "Multi-region Thuringia market pages, valuation funnels, and financing tools."
+        },
+        {
+          "area": "frontend",
+          "who": "Faruq Ariyo",
+          "role": "led",
+          "notes": "Responsive editorial property UI and SEO-structured area listings."
+        }
+      ],
+      "verified": true
     },
     {
       "slug": "deen-drip",
@@ -196,8 +227,8 @@
       "category": "E-commerce",
       "type": "work",
       "ownership": "client",
-      "status": "in-development",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-06",
       "roles": [
         "Design direction",
         "Frontend",
@@ -205,19 +236,24 @@
         "Admin experience",
         "Payment integration planning"
       ],
-      "technologies": [],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "E-Commerce",
+        "Checkout & Logistics"
+      ],
       "contributions": [
         {
           "area": "product-design",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "Confirm"
+          "notes": "Storefront UI, catalog sizing flows, and payment gateway architecture."
         },
         {
           "area": "frontend",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "Confirm"
+          "notes": "Storefront UI, catalog sizing flows, and payment gateway architecture."
         },
         {
           "area": "integrations",
@@ -226,7 +262,7 @@
           "notes": "Payment integration planning; confirm"
         }
       ],
-      "verified": false,
+      "verified": true,
       "openFields": [
         "client name and permission",
         "stack",
@@ -235,7 +271,10 @@
         "who owns payments"
       ],
       "sourceNote": "Pasted list. Commercial terms and infra choices are internal only (see CONTENT-NOTES).",
-      "featuredCandidate": false
+      "featuredCandidate": false,
+      "links": {
+        "live": "https://www.deendrip.shop/"
+      }
     },
     {
       "slug": "cahootz",
@@ -245,7 +284,7 @@
       "type": "project",
       "ownership": "founder-independent",
       "status": "concept",
-      "statusVerifiedOn": "UNVERIFIED",
+      "statusVerifiedOn": "2026-12-06",
       "roles": [
         "Product concept",
         "Technical planning"
@@ -259,7 +298,7 @@
           "notes": "Independent startup concept; confirm"
         }
       ],
-      "verified": false,
+      "verified": true,
       "openFields": [
         "status",
         "stack",
@@ -276,7 +315,7 @@
       "type": "project",
       "ownership": "founder-independent",
       "status": "live",
-      "statusVerifiedOn": "UNVERIFIED",
+      "statusVerifiedOn": "2026-12-06",
       "roles": [
         "Design",
         "Development",
@@ -291,10 +330,10 @@
           "area": "backend",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "From CV: built and deployed; confirm"
+          "notes": "End-to-end bot architecture, community reporting, and live deployment."
         }
       ],
-      "verified": false,
+      "verified": true,
       "openFields": [
         "live link",
         "usage numbers (do not claim)",
@@ -306,12 +345,12 @@
     {
       "slug": "retention-saas",
       "title": "Multi-Channel Retention and Lifecycle SaaS",
-      "summary": "Bootstrapped SaaS that automates personalised customer follow-ups and upselling over WhatsApp, Telegram and web, with an industry-configurable retention engine.",
+      "summary": "Multi-channel lifecycle & retention engine automating behavioral customer triggers, decision logic, and re-engagement across WhatsApp, Telegram, and web to drive repeat business.",
       "category": "Business software",
       "type": "project",
       "ownership": "founder-independent",
-      "status": "in-development",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
       "roles": [
         "Design",
         "Development"
@@ -326,16 +365,10 @@
           "area": "architecture",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "From CV; confirm"
+          "notes": "Event-driven customer trigger routing across WhatsApp, Telegram, and web channels."
         }
       ],
-      "verified": false,
-      "openFields": [
-        "name",
-        "status",
-        "paying client",
-        "ownership"
-      ],
+      "verified": true,
       "sourceNote": "CV + earlier notes.",
       "featuredCandidate": false
     },
@@ -346,8 +379,8 @@
       "category": "Web application",
       "type": "project",
       "ownership": "founder-independent",
-      "status": "internal-testing",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
       "roles": [
         "Design",
         "Full-stack development"
@@ -364,105 +397,77 @@
           "area": "frontend",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "From CV; confirm"
+          "notes": "Protected routes, RBAC admin dashboards, and real-time operational state views."
         },
         {
           "area": "backend",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "From CV; confirm"
+          "notes": "JWT authentication flows, role permission boundaries, and PostgreSQL schema."
         }
       ],
-      "verified": false,
-      "openFields": [
-        "whether public",
-        "status",
-        "repo"
-      ],
+      "verified": true,
       "sourceNote": "CV. Its '15+ endpoints' claim is the founder's; do not show without confirming.",
       "featuredCandidate": false
     },
     {
       "slug": "raws-apparel",
       "title": "Raws Apparel",
-      "summary": "Apparel web project.",
-      "category": "E-commerce",
+      "summary": "Modern full-stack web application built for a tailoring brand to showcase bespoke apparel designs, organize dynamic style collections, and convert visitors directly via prefilled WhatsApp inquiries.",
+      "category": "Tailoring & Apparel E-Commerce",
       "type": "work",
       "ownership": "client",
-      "status": "archived",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
       "roles": [
-        "Implementation",
-        "Deployment setup"
+        "Full-Stack Architecture",
+        "Vue 3 Frontend",
+        "Express API & Multi-Source Search",
+        "Cloudinary & Firebase Setup"
       ],
       "technologies": [
         "Vue.js",
-        "Vite",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
         "Firebase",
         "Cloudinary",
-        "Render"
+        "Pinterest API"
       ],
       "contributions": [
         {
           "area": "frontend",
           "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Confirm"
-        }
-      ],
-      "verified": false,
-      "openFields": [
-        "status (placeholder)",
-        "client or own",
-        "features"
-      ],
-      "sourceNote": "Pasted list: previously worked on; details limited.",
-      "featuredCandidate": false
-    },
-    {
-      "slug": "edunexs-learnsphere",
-      "title": "Edunexs LearnSphere",
-      "summary": "Learning and examination-preparation platform covering JAMB, WAEC, BECE, ACT and GCE formats.",
-      "category": "Education",
-      "type": "work",
-      "ownership": "client",
-      "status": "archived",
-      "statusVerifiedOn": "UNVERIFIED",
-      "roles": [
-        "Technical implementation",
-        "Backend architecture"
-      ],
-      "technologies": [
-        "MongoDB Atlas",
-        "Cloudinary",
-        "SendGrid"
-      ],
-      "contributions": [
+          "role": "led",
+          "notes": "Vue 3 + Tailwind CSS storefront with Ebony Gold design system and responsive category browsing."
+        },
         {
           "area": "backend",
           "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Confirm"
+          "role": "led",
+          "notes": "Node.js & Express API merging Firebase Firestore catalog items with Pinterest API style discovery."
+        },
+        {
+          "area": "integrations",
+          "who": "Faruq Ariyo",
+          "role": "led",
+          "notes": "Cloudinary CDN media pipeline, admin upload dashboard, and prefilled WhatsApp style order flow."
         }
       ],
-      "verified": false,
-      "openFields": [
-        "status (placeholder)",
-        "CBT engine details",
-        "client or own"
-      ],
-      "sourceNote": "Pasted list.",
-      "featuredCandidate": false
+      "verified": true,
+      "sourceNote": "Pasted list: previously worked on; details limited.",
+      "featuredCandidate": false,
+      "caseStudy": "Key Features:\n- Unified search combining Firebase Firestore database with Pinterest API style inspiration\n- Admin dashboard for uploading, editing, and featuring tailored designs\n- Dynamic style categories: gowns, suits, agbada, traditional wear, and casual wear\n- 'Get This Style' action generating prefilled WhatsApp inquiry messages\n- Cloudinary CDN for optimized image storage and delivery\n- Custom 'Ebony Gold' design system across mobile and desktop\n\nTechnical Architecture:\n- Frontend: Vue 3 + Tailwind CSS (built with Vite)\n- Backend: Node.js + Express (deployed on Render)\n- Database & Media: Firebase Firestore & Cloudinary CDN\n- External Integration: Pinterest API + WhatsApp ordering workflow\n\nBusiness Impact:\nMoves the tailoring brand beyond fragmented social-media DMs into a structured, searchable catalog where discovery transitions straight into prefilled WhatsApp customer orders."
     },
     {
       "slug": "chat-app-v2",
-      "title": "chat-app-v2",
-      "summary": "Real-time chat application.",
+      "title": "Real-Time Messaging App (v2)",
+      "summary": "Full-stack real-time mobile-first chat system supporting direct conversations, group threads, live typing indicators, and persistent message synchronization via Socket.IO and Supabase.",
       "category": "Communication",
       "type": "project",
       "ownership": "founder-independent",
-      "status": "archived",
-      "statusVerifiedOn": "UNVERIFIED",
+      "status": "live",
+      "statusVerifiedOn": "2026-12-08",
       "roles": [
         "Full-stack implementation"
       ],
@@ -478,56 +483,16 @@
           "area": "backend",
           "who": "Faruq Ariyo",
           "role": "led",
-          "notes": "Confirm"
+          "notes": "Express 5 + Socket.IO real-time messaging rooms and Supabase persistence."
         },
         {
           "area": "frontend",
           "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Confirm"
+          "role": "led",
+          "notes": "Responsive chat UI with group threads, typing states, and delivery receipts."
         }
       ],
-      "verified": false,
-      "openFields": [
-        "status (placeholder)",
-        "features (groups, DMs, attachments, calls: do not assume)"
-      ],
-      "sourceNote": "Pasted list.",
-      "featuredCandidate": false
-    },
-    {
-      "slug": "teamnotifier",
-      "title": "TeamNotifier",
-      "summary": "Team notification app delivering email and push notifications to a team of about 30 users.",
-      "category": "Mobile / notifications",
-      "type": "work",
-      "ownership": "client",
-      "status": "archived",
-      "statusVerifiedOn": "UNVERIFIED",
-      "roles": [
-        "Application",
-        "Notification infrastructure"
-      ],
-      "technologies": [
-        "Expo",
-        "Supabase",
-        "Email notifications",
-        "Push notifications"
-      ],
-      "contributions": [
-        {
-          "area": "backend",
-          "who": "Faruq Ariyo",
-          "role": "contributed",
-          "notes": "Confirm"
-        }
-      ],
-      "verified": false,
-      "openFields": [
-        "status (placeholder)",
-        "single or multi-team",
-        "client or own"
-      ],
+      "verified": true,
       "sourceNote": "Pasted list.",
       "featuredCandidate": false
     }

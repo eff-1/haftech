@@ -86,6 +86,26 @@ export default async function WorkDetailPage({
         <p className="mt-4 text-[var(--text-2)] max-w-3xl" style={{ fontSize: "var(--step-1)" }}>
           {project.summary}
         </p>
+
+        {project.links?.live ? (
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={project.links.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn text-xs font-mono uppercase tracking-wider inline-flex items-center gap-2"
+              style={{ minHeight: 42, textDecoration: "none" }}
+            >
+              <span>Visit Live Platform</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        ) : project.slug === "realtyintel" ? (
+          <div className="mt-5 inline-flex items-center gap-2 border border-line bg-surface px-3 py-1.5 text-xs font-mono text-[var(--text-2)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--ht-blue)]" aria-hidden="true" />
+            Internal company tool · Live walkthrough available on request
+          </div>
+        ) : null}
       </header>
 
       {/* Hero preview frame */}
@@ -154,6 +174,15 @@ export default async function WorkDetailPage({
               {project.summary}
             </p>
           </section>
+
+          {project.caseStudy && (
+            <section className="border border-line bg-surface p-6">
+              <h2 className="label text-xs mb-3 text-[var(--ht-blue)]">Architecture & Impact Breakdown</h2>
+              <div className="text-sm text-[var(--text-2)] leading-relaxed whitespace-pre-line">
+                {project.caseStudy}
+              </div>
+            </section>
+          )}
 
           <section>
             <h2 className="label text-xs mb-2">Engineering Decisions</h2>

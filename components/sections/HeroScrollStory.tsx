@@ -156,13 +156,11 @@ function MobileStoryBlock({
 
   return (
     <article ref={blockRef} className="py-7 border-t border-line first:border-t-0 first:pt-2">
-      {/* Mono Step Label */}
       <div className="flex items-center justify-between font-mono text-xs tracking-widest uppercase text-[var(--text-2)] mb-3">
         <span>{step.tabLabel}</span>
         <span>{step.num} / 04</span>
       </div>
 
-      {/* Headline & Support */}
       <div
         style={{
           opacity: inView || reducedMotion ? 1 : 0.35,
@@ -179,7 +177,6 @@ function MobileStoryBlock({
         </p>
       </div>
 
-      {/* Squared Notched-Corner Media Frame UNDER the text */}
       <div className="relative mt-5 border border-line bg-[var(--surface)]">
         <CornerNotches />
         <div className="flex items-center justify-between border-b border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-2)] bg-[var(--bg)]/80">
@@ -217,14 +214,19 @@ function MobileStoryBlock({
   );
 }
 
-function MobileStickyHero() {
+/**
+ * Mobile Sticky Hero (< 1024px):
+ * Clean studio off-white stage with uncropped 16:10 torn-paper scroll-scrubbed
+ * video window in the center so the entire video stays visible, synced 1:1 with
+ * text beats [0..0.25, 0.25..0.50, 0.50..0.75, 0.75..1.00].
+ */
+function MobileStickyHero({ isBlob }: { isBlob: boolean }) {
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const mobileProgressRef = useRef(0);
-  const textLayerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const frameCardRef = useRef<HTMLDivElement | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
   const stepIdxRef = useRef(0);
 
-  // Native scroll-linked progress driving both the 120-frame canvas scrub & kinetic text drift
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(min-width: 1024px)").matches) return;
@@ -239,23 +241,24 @@ function MobileStickyHero() {
       const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       mobileProgressRef.current = progress;
 
-      const segmentSize = 1 / HERO_STEPS.length;
+      // Exact 1:1 quartile mapping matching the 4 equal 30-frame video clips (0..29, 30..59, 60..89, 90..119)
       const next = Math.min(
         HERO_STEPS.length - 1,
-        Math.floor(progress * (HERO_STEPS.length - 0.01))
+        Math.floor(progress * HERO_STEPS.length - 0.0001)
       );
+      const clampedNext = Math.max(0, next);
 
-      // Gentle micro-parallax drift within each step's scroll slice so text moves smoothly WITH the frames
-      const localP = Math.max(0, Math.min(1, (progress - next * segmentSize) / segmentSize));
-      const driftY = (0.5 - localP) * 12;
-      const activeEl = textLayerRefs.current[next];
-      if (activeEl) {
-        activeEl.style.setProperty("--mob-drift-y", `${driftY.toFixed(1)}px`);
+      // Subtle living 3D tilt on the torn-paper stage synchronized with scroll slice
+      if (frameCardRef.current) {
+        const local = progress * HERO_STEPS.length - clampedNext;
+        const rotY = (local - 0.5) * 6;
+        const rotX = (0.5 - local) * 3;
+        frameCardRef.current.style.transform = `perspective(900px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
       }
 
-      if (next !== stepIdxRef.current) {
-        stepIdxRef.current = next;
-        setStepIdx(next);
+      if (clampedNext !== stepIdxRef.current) {
+        stepIdxRef.current = clampedNext;
+        setStepIdx(clampedNext);
       }
     };
 
@@ -275,180 +278,196 @@ function MobileStickyHero() {
     };
   }, []);
 
-  // Choreographed spatial layout per step with generous mobile breathing space & safe nav clearance
-  const STEP_LAYOUTS = [
-    {
-      // 01 IDEA: airy upper-left below the fixed nav, leaving sketching composition wide open
-      positionClass: "top-[21%] left-6 right-6 text-left items-start",
-      enterTransform: "translate3d(-14px, calc(16px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(-10px, -22px, 0)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? -10 : 10),
-    },
-    {
-      // 02 BLUEPRINT: balanced center editorial convergence
-      positionClass: "top-[43%] left-6 right-6 text-center items-center",
-      enterTransform: "translate3d(0px, calc(18px + var(--mob-drift-y, 0px)), 0) scale(0.97)",
-      exitTransform: "translate3d(0px, -20px, 0) scale(1.01)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? -16 : 16),
-    },
-    {
-      // 03 ENGINEERING: crisp mid-right sweep, letting coding visuals shine left
-      positionClass: "top-[38%] left-6 right-6 text-right items-end",
-      enterTransform: "translate3d(16px, calc(14px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(12px, -22px, 0)",
-      lineOffset: (lIdx: number) => (lIdx === 0 ? 12 : -8),
-    },
-    {
-      // 04 PRODUCT: grounded lower-center finale with generous bottom safe zone & dual CTAs
-      positionClass: "bottom-12 left-6 right-6 text-center items-center",
-      enterTransform: "translate3d(0px, calc(20px + var(--mob-drift-y, 0px)), 0)",
-      exitTransform: "translate3d(0px, -16px, 0)",
-      lineOffset: () => 0,
-    },
-  ];
+  const currentStep = HERO_STEPS[stepIdx] || HERO_STEPS[0];
 
   return (
-    <div ref={runwayRef} className="block lg:hidden relative h-[260svh] w-full">
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#121412] text-[#f1efe8]">
-        {/* Full-Bleed Scroll-Scrubbed 120-Frame Sequence — Moves Only When You Scroll */}
-        <div className="absolute inset-0 z-0">
-          <ScrollFrameCanvas
-            progressRef={mobileProgressRef}
-            ariaLabel={(HERO_STEPS[stepIdx] || HERO_STEPS[0]).posterAlt}
-          />
-
-          {/* Balanced Cinematic Vignette Scrim (keeps text >= 8:1 readable at every position) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10"
-            style={{
-              background:
-                stepIdx === 0
-                  ? "linear-gradient(to bottom, rgba(14,16,14,0.84) 0%, rgba(14,16,14,0.48) 48%, rgba(14,16,14,0.38) 100%)"
-                  : stepIdx === 1
-                  ? "radial-gradient(ellipse 85% 65% at 50% 50%, rgba(14,16,14,0.72) 0%, rgba(14,16,14,0.46) 100%)"
-                  : stepIdx === 2
-                  ? "linear-gradient(to left, rgba(14,16,14,0.86) 0%, rgba(14,16,14,0.52) 55%, rgba(14,16,14,0.34) 100%)"
-                  : "linear-gradient(to top, rgba(14,16,14,0.94) 0%, rgba(14,16,14,0.56) 52%, rgba(14,16,14,0.32) 100%)",
-              transition: "background 500ms ease",
-            }}
-          />
+    <div ref={runwayRef} className="block lg:hidden relative h-[285svh] w-full">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[var(--bg)] text-[var(--text)] flex flex-col justify-between pt-20 pb-7 px-5">
+        {/* Subtle Architectural Blueprint Coordinate Cells positioned in clean outer gutters */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute top-[27%] right-[5%] h-10 w-16 border border-[var(--ht-blue)]/[0.12] bg-[var(--surface)]/55 flex items-center justify-center font-mono text-[8px] text-[var(--ht-blue)]/45">
+            SYS.SPEC
+          </div>
+          <div className="absolute bottom-[21%] left-[5%] h-9 w-14 border border-[var(--ht-blue)]/[0.12] bg-[var(--surface)]/50 flex items-center justify-center font-mono text-[8px] text-[var(--ht-blue)]/45">
+            REL.04
+          </div>
+          <div className="hidden sm:flex absolute bottom-[22%] right-[5%] h-10 w-10 border border-[var(--ht-blue)]/[0.14] bg-[var(--ht-blue)]/[0.035] items-center justify-center font-mono text-[8px] text-[var(--ht-blue)]/45">
+            +99
+          </div>
         </div>
 
-        {/* Choreographed Dynamic Text Layers Synced with Video */}
-        <div className="relative z-20 h-full w-full">
-          {HERO_STEPS.map((step, idx) => {
-            const isCurrent = idx === stepIdx;
-            const layout = STEP_LAYOUTS[idx] || STEP_LAYOUTS[0];
-            const Tag = idx === 0 ? "h1" : "h2";
+        {/* Soft bounded Amoeba Accent matching Contact aesthetic */}
+        <svg
+          viewBox="0 0 600 600"
+          className="pointer-events-none ambient-curve-drift absolute -right-24 -top-16 w-[300px] h-auto opacity-[0.09]"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M440,32 C542,78 588,214 552,332 C516,450 384,548 258,524 C146,502 64,412 88,296 C112,182 192,164 268,94 C332,34 374,-2 440,32 Z"
+            fill="var(--ht-blue)"
+          />
+          <path
+            d="M360,82 C464,122 508,248 470,356 C432,464 316,526 212,492 C118,460 72,354 114,254 C150,170 256,42 360,82 Z"
+            stroke="var(--ht-blue-hl)"
+            strokeWidth="1.5"
+          />
+        </svg>
 
-            return (
-              <div
-                key={step.num}
-                ref={(el) => {
-                  textLayerRefs.current[idx] = el;
-                }}
-                aria-hidden={!isCurrent}
-                className={`absolute flex flex-col ${layout.positionClass}`}
-                style={{
-                  opacity: isCurrent ? 1 : 0,
-                  transform: isCurrent
-                    ? "translate3d(0px, var(--mob-drift-y, 0px), 0) scale(1)"
-                    : idx < stepIdx
-                    ? layout.exitTransform
-                    : layout.enterTransform,
-                  transition:
-                    "opacity 460ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  pointerEvents: isCurrent ? "auto" : "none",
-                }}
-              >
-                {/* Minimal kinetic step tag */}
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9db5cf] mb-2">
-                  {step.tabLabel}
-                </p>
+        {/* Responsive ClipPaths shared for Mobile Torn Paper Stage */}
+        <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+          <defs>
+            <clipPath id="mob-torn-paper-outer" clipPathUnits="objectBoundingBox">
+              <path d={TORN_PAPER_OUTER} />
+            </clipPath>
+            <clipPath id="mob-torn-paper-inner" clipPathUnits="objectBoundingBox">
+              <path d={TORN_PAPER_INNER} />
+            </clipPath>
+            <clipPath id="mob-organic-blob" clipPathUnits="objectBoundingBox">
+              <path d={ORGANIC_BLOB_PATH} />
+            </clipPath>
+          </defs>
+        </svg>
 
-                {/* Masked Staggered Headline Lines — lighter, airier scale on mobile */}
-                <Tag
+        {/* TOP: Minimal Label + Synchronized Animated Headline */}
+        <div className="relative z-10 w-full">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)] mb-3">
+            <span className="font-semibold text-[var(--ht-blue)]">{currentStep.tabLabel}</span>
+            <span>{currentStep.num} / 04</span>
+          </div>
+
+          <div className="relative min-h-[108px] sm:min-h-[120px]">
+            {HERO_STEPS.map((step, idx) => {
+              const isCurrent = idx === stepIdx;
+              const Tag = idx === 0 ? "h1" : "h2";
+              // Kinetic horizontal alignment shift across steps so mobile typography feels in motion
+              const alignClass =
+                idx === 1 || idx === 3 ? "text-center" : idx === 2 ? "text-right" : "text-left";
+              const hiddenSlideX = idx === 1 ? -18 : idx === 2 ? 18 : 0;
+              return (
+                <div
+                  key={step.num}
+                  aria-hidden={!isCurrent}
+                  className={`absolute inset-x-0 top-0 ${alignClass}`}
                   style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(1.85rem, 1.15rem + 3.6vw, 2.75rem)",
-                    fontWeight: 600,
-                    lineHeight: 1.06,
-                    letterSpacing: "-0.022em",
-                    color: "#f1efe8",
+                    opacity: isCurrent ? 1 : 0,
+                    transform: isCurrent
+                      ? "translate3d(0, 0, 0)"
+                      : idx < stepIdx
+                      ? `translate3d(${hiddenSlideX}px, -14px, 0)`
+                      : `translate3d(${-hiddenSlideX}px, 14px, 0)`,
+                    transition:
+                      "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    pointerEvents: isCurrent ? "auto" : "none",
                   }}
                 >
-                  {step.headlineLines.map((line, lIdx) => {
-                    const xOff = layout.lineOffset(lIdx);
-                    return (
+                  <Tag
+                    id={idx === 0 ? "hero-h1-mobile" : undefined}
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: "clamp(1.95rem, 1.35rem + 3.2vw, 2.55rem)",
+                      fontWeight: 600,
+                      lineHeight: 1.04,
+                      letterSpacing: "-0.024em",
+                      color: "var(--text)",
+                    }}
+                  >
+                    {step.headlineLines.map((line, lIdx) => (
                       <span key={lIdx} className="block overflow-hidden pb-0.5">
                         <span
                           className="block"
                           style={{
-                            transform: isCurrent
-                              ? "translate3d(0, 0, 0)"
-                              : `translate3d(${xOff}px, 105%, 0)`,
-                            transition: `transform 520ms cubic-bezier(0.22, 1, 0.36, 1) ${lIdx * 80}ms`,
+                            transform: isCurrent ? "translate3d(0,0,0)" : "translate3d(0,100%,0)",
+                            transition: `transform 340ms cubic-bezier(0.22, 1, 0.36, 1) ${lIdx * 55}ms`,
                           }}
                         >
                           {line.text}
                           {line.highlight && (
-                            <span style={{ color: "#9db5cf" }}>{line.highlight}</span>
+                            <span style={{ color: "var(--ht-blue)" }}>{line.highlight}</span>
                           )}
                         </span>
                       </span>
-                    );
-                  })}
-                </Tag>
+                    ))}
+                  </Tag>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-                <p
-                  className="mt-2.5 text-[#d6d5ce]/90 text-[13px] sm:text-sm leading-relaxed max-w-[28ch]"
+        {/* CENTER: Taller Full Uncropped Torn-Paper Scroll-Scrubbed Video Frame */}
+        <div className="relative z-10 w-full my-auto py-1">
+          <div
+            ref={frameCardRef}
+            className={`relative mx-auto w-full max-w-[430px] ${
+              isBlob ? "aspect-[16/13]" : "aspect-[16/12]"
+            } will-change-transform`}
+            style={{
+              filter:
+                "drop-shadow(0 14px 24px rgba(22, 24, 20, 0.11)) drop-shadow(0 2px 6px rgba(22, 24, 20, 0.06))",
+              transition: "transform 180ms ease-out",
+            }}
+          >
+            <div
+              className="relative h-full w-full bg-[var(--bg)]"
+              style={{
+                clipPath: isBlob ? "url(#mob-organic-blob)" : "url(#mob-torn-paper-outer)",
+              }}
+            >
+              <div
+                className="relative h-full w-full overflow-hidden bg-[var(--bg)]"
+                style={{
+                  clipPath: isBlob ? "url(#mob-organic-blob)" : "url(#mob-torn-paper-inner)",
+                }}
+              >
+                <ScrollFrameCanvas
+                  progressRef={mobileProgressRef}
+                  ariaLabel={currentStep.posterAlt}
+                />
+                {/* Soft edge feather melting cleanly into #f8f8f6 off-white */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20"
                   style={{
-                    opacity: isCurrent ? 1 : 0,
-                    transform: isCurrent ? "translateY(0)" : "translateY(8px)",
-                    transition: "opacity 400ms ease 130ms, transform 440ms ease 130ms",
+                    background:
+                      "radial-gradient(ellipse 78% 76% at 50% 50%, rgba(var(--bg-rgb),0) 58%, rgba(var(--bg-rgb),0.42) 86%, rgba(var(--bg-rgb),0.92) 100%)",
+                    boxShadow: "inset 0 0 26px 8px var(--bg)",
                   }}
-                >
-                  {step.support}
-                </p>
-
-                {/* Step 4 Finale CTAs */}
-                {idx === HERO_STEPS.length - 1 && (
-                  <div
-                    className="mt-6 w-full max-w-sm flex flex-col sm:flex-row gap-2.5"
-                    style={{
-                      opacity: isCurrent ? 1 : 0,
-                      transform: isCurrent ? "translateY(0)" : "translateY(14px)",
-                      transition: "opacity 440ms ease 220ms, transform 500ms ease 220ms",
-                    }}
-                  >
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center font-mono text-xs font-semibold uppercase tracking-wider px-5 py-3 w-full"
-                      style={{
-                        backgroundColor: "#f1efe8",
-                        color: "#121412",
-                        minHeight: 48,
-                      }}
-                    >
-                      Start a project
-                    </Link>
-                    <Link
-                      href="/work"
-                      className="inline-flex items-center justify-center font-mono text-xs uppercase tracking-wider px-5 py-3 border border-white/35 w-full"
-                      style={{
-                        color: "#f1efe8",
-                        backgroundColor: "rgba(18,20,18,0.55)",
-                        minHeight: 48,
-                      }}
-                    >
-                      See the work
-                    </Link>
-                  </div>
-                )}
+                />
               </div>
-            );
-          })}
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM: Support Text + Step 4 CTAs */}
+        <div className="relative z-10 w-full">
+          <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed max-w-[36ch]">
+            {currentStep.support}
+          </p>
+
+          {stepIdx === HERO_STEPS.length - 1 ? (
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <Link
+                href="/contact"
+                className="btn justify-center font-mono text-[11px] font-semibold uppercase tracking-wider px-4"
+                style={{ minHeight: 44 }}
+              >
+                Start a project
+              </Link>
+              <Link
+                href="/work"
+                className="btn btn-secondary justify-center font-mono text-[11px] uppercase tracking-wider px-4"
+                style={{ minHeight: 44 }}
+              >
+                See the work
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-4 flex items-center justify-between border-t border-line pt-2.5 font-mono text-[10px] uppercase tracking-widest text-[var(--text-2)]">
+              <span>Scroll to advance story</span>
+              <span className="text-[var(--ht-blue)] font-semibold">{currentStep.tag}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -471,7 +490,8 @@ export function HeroScrollStory() {
   const rightStageRef = useRef<HTMLDivElement | null>(null);
   const activeStepRef = useRef(0);
 
-  // Desktop GSAP + ScrollTrigger pinned 4-step split-screen story (scroll drives both text + 120-frame canvas)
+  // Desktop GSAP + ScrollTrigger pinned 4-step split-screen story
+  // Uniform 4.0 timeline so each step aligns 1:1 with the 4 quartiles [0..0.25..0.50..0.75..1.00]
   useEffect(() => {
     if (!mounted || prefersReducedMotion) return;
     if (typeof window === "undefined") return;
@@ -491,9 +511,8 @@ export function HeroScrollStory() {
         mm = matchMedia;
 
         matchMedia.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-          // Initial sculptural 3D angle for Step 01 (angled gently toward the headline)
           const MONOLITH_POSES = [
-            { rotateY: -11, rotateX: 4, rotateZ: -0.6, scale: 0.99 },
+            { rotateY: -10, rotateX: 3.5, rotateZ: -0.5, scale: 0.99 },
             { rotateY: 7, rotateX: -3, rotateZ: 0.5, scale: 1.0 },
             { rotateY: -8, rotateX: 3.5, rotateZ: -0.4, scale: 1.0 },
             { rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.02 },
@@ -502,7 +521,6 @@ export function HeroScrollStory() {
             gsap.set(monolithScrollRef.current, MONOLITH_POSES[0]);
           }
 
-          // Interactive desktop pointer 3D tilt on nested pivot (composes cleanly with scroll poses)
           let removePointerListeners: (() => void) | null = null;
           if (rightStageRef.current && monolithTiltRef.current) {
             const stageEl = rightStageRef.current;
@@ -529,7 +547,6 @@ export function HeroScrollStory() {
             };
           }
 
-          // Initialize slides 1..3 hidden below masks; slide 0 painted & visible
           slideRefs.current.forEach((slideEl, idx) => {
             if (!slideEl) return;
             const lines = slideEl.querySelectorAll("[data-hero-line]");
@@ -549,21 +566,23 @@ export function HeroScrollStory() {
             gsap.set(ctaRef.current, { autoAlpha: 0, y: 16 });
           }
 
-          // Single scrubbed GSAP timeline across all 4 steps (syncs text, 3D posture, and 120-frame canvas)
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: pinEl,
               start: "top top",
               end: "+=320%",
               pin: true,
-              scrub: 0.55,
+              scrub: 0.45,
               anticipatePin: 1,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 desktopProgressRef.current = self.progress;
-                const nextIdx = Math.min(
-                  HERO_STEPS.length - 1,
-                  Math.floor(self.progress * (HERO_STEPS.length - 0.01))
+                const nextIdx = Math.max(
+                  0,
+                  Math.min(
+                    HERO_STEPS.length - 1,
+                    Math.floor(self.progress * HERO_STEPS.length - 0.0001)
+                  )
                 );
                 if (nextIdx !== activeStepRef.current) {
                   activeStepRef.current = nextIdx;
@@ -573,10 +592,12 @@ export function HeroScrollStory() {
             },
           });
 
+          // Lock total timeline duration to exactly 4.0 units (1.0 unit per video clip)
+          tl.to({}, { duration: 4.0 }, 0);
+
           for (let i = 0; i < HERO_STEPS.length - 1; i++) {
             const outSlide = slideRefs.current[i];
             const inSlide = slideRefs.current[i + 1];
-
             if (!outSlide || !inSlide) continue;
 
             const outLines = outSlide.querySelectorAll("[data-hero-line]");
@@ -584,77 +605,71 @@ export function HeroScrollStory() {
             const inLines = inSlide.querySelectorAll("[data-hero-line]");
             const inSupport = inSlide.querySelector("[data-hero-support]");
 
-            // Reading beat for current step
-            tl.to({}, { duration: 0.32 });
+            // Exact transition anchor around boundary (i + 1).0 -> t = 0.86..1.18, 1.86..2.18, 2.86..3.18
+            const boundary = i + 1;
+            const outStart = boundary - 0.14;
+            const inStart = boundary - 0.02;
 
-            const label = `step-${i + 1}`;
-            tl.addLabel(label);
-
-            // Outgoing text slides up and fades
             tl.to(
               outLines,
               {
                 yPercent: -105,
                 opacity: 0,
-                duration: 0.42,
-                stagger: 0.08,
+                duration: 0.14,
+                stagger: 0.02,
                 ease: "power2.in",
               },
-              label
+              outStart
             );
             if (outSupport) {
               tl.to(
                 outSupport,
-                { y: -10, opacity: 0, duration: 0.32, ease: "power2.in" },
-                label
+                { y: -10, opacity: 0, duration: 0.12, ease: "power2.in" },
+                outStart
               );
             }
-            tl.set(outSlide, { autoAlpha: 0, zIndex: 1 }, `${label}+=0.45`);
+            tl.set(outSlide, { autoAlpha: 0, zIndex: 1 }, inStart);
 
-            // Right 3D monolith shifts sculptural camera angle cleanly with the scrubbed video frames
             if (monolithScrollRef.current) {
               tl.to(
                 monolithScrollRef.current,
                 {
                   ...MONOLITH_POSES[i + 1],
-                  duration: 0.72,
+                  duration: 0.32,
                   ease: "power2.inOut",
                 },
-                `${label}+=0.04`
+                outStart
               );
             }
 
-            // Incoming text slides up line by line from behind overflow masks
-            tl.set(inSlide, { autoAlpha: 1, zIndex: 2 }, `${label}+=0.28`);
+            tl.set(inSlide, { autoAlpha: 1, zIndex: 2 }, inStart);
             tl.to(
               inLines,
               {
                 yPercent: 0,
                 opacity: 1,
-                duration: 0.48,
-                stagger: 0.08,
+                duration: 0.18,
+                stagger: 0.03,
                 ease: "power3.out",
               },
-              `${label}+=0.3`
+              inStart + 0.02
             );
             if (inSupport) {
               tl.to(
                 inSupport,
-                { y: 0, opacity: 1, duration: 0.36, ease: "power2.out" },
-                `${label}+=0.46`
+                { y: 0, opacity: 1, duration: 0.16, ease: "power2.out" },
+                inStart + 0.06
               );
             }
           }
 
-          // After Step 4: reveal dual CTAs, then release naturally
           if (ctaRef.current) {
             tl.to(
               ctaRef.current,
-              { autoAlpha: 1, y: 0, duration: 0.38, ease: "power2.out" },
-              "-=0.05"
+              { autoAlpha: 1, y: 0, duration: 0.24, ease: "power2.out" },
+              3.18
             );
           }
-          tl.to({}, { duration: 0.35 });
 
           return () => {
             if (removePointerListeners) removePointerListeners();
@@ -671,10 +686,9 @@ export function HeroScrollStory() {
 
   const currentStep = HERO_STEPS[activeStep] || HERO_STEPS[0];
 
-  // Reduced-motion fallback: all 4 steps stacked statically with WebP posters & buttons visible
   if (mounted && prefersReducedMotion) {
     return (
-      <div className="wrap relative z-10 pt-10 pb-14">
+      <div className="wrap relative z-10 pt-20 pb-14">
         <div className="flex items-center gap-3 font-mono text-xs text-[var(--text-2)] tracking-widest uppercase mb-6">
           <span className="h-1.5 w-1.5 rounded-full bg-[#38536F]" />
           <span>STUDIO · SOFTWARE ENGINEERING</span>
@@ -711,20 +725,34 @@ export function HeroScrollStory() {
       {/* ==================== DESKTOP (>= 1024px): PINNED SPLIT-SCREEN STORY ==================== */}
       <div
         ref={desktopPinRef}
-        className="hidden lg:flex relative z-10 min-h-screen w-full items-center pt-20 pb-10"
+        className="hidden lg:flex relative z-10 min-h-screen w-full items-center pt-20 pb-10 overflow-x-clip"
       >
+        {/* Subtle Architectural Blueprint Coordinate Cells behind Desktop Hero */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute top-[14%] left-[4%] h-16 w-20 border border-[var(--ht-blue)]/[0.11] bg-[var(--ht-blue)]/[0.03] px-2 py-1.5 font-mono text-[9px] text-[var(--ht-blue)]/45 flex flex-col justify-between">
+            <span>GRID // 01</span>
+            <span>+14.02</span>
+          </div>
+          <div className="absolute top-[16%] right-[4%] h-14 w-24 border border-[var(--ht-blue)]/[0.12] bg-[var(--surface)]/60 px-2.5 py-1.5 font-mono text-[9px] text-[var(--ht-blue)]/50 flex items-center justify-center">
+            SYS.ARCH // V2
+          </div>
+          <div className="absolute bottom-[12%] left-[38%] h-12 w-24 border border-[var(--ht-blue)]/[0.10] bg-[var(--surface)]/55 px-2 py-1 font-mono text-[9px] text-[var(--ht-blue)]/45 flex items-center justify-center">
+            60FPS · LOCKED
+          </div>
+          <div className="absolute bottom-[10%] right-[5%] h-16 w-16 border border-[var(--ht-blue)]/[0.12] bg-[var(--ht-blue)]/[0.03] flex items-center justify-center font-mono text-[9px] text-[var(--ht-blue)]/45">
+            [04]
+          </div>
+        </div>
+
         <div className="wrap w-full">
           <div className="grid grid-cols-12 gap-8 xl:gap-12 items-center">
-            {/* LEFT COLUMN (~45% -> 5 cols): Label, Progress, Masked Headlines, Support, Final CTAs */}
             <div className="col-span-5 flex flex-col justify-between min-h-[min(68vh,540px)] py-2">
-              {/* Top Mono Studio Strip + Step Progress */}
               <div>
                 <div className="flex items-center gap-3 font-mono text-xs text-[var(--text-2)] tracking-widest uppercase">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#38536F]" />
                   <span>STUDIO · SOFTWARE ENGINEERING</span>
                 </div>
 
-                {/* Step Progress Indicator (01 / 04) */}
                 <div className="mt-6 flex items-center gap-4">
                   <span
                     className="font-mono text-xs font-semibold tracking-widest"
@@ -751,7 +779,6 @@ export function HeroScrollStory() {
                 </div>
               </div>
 
-              {/* Center Stacked Masked Headline & Support Slot */}
               <div className="relative my-auto min-h-[260px] flex items-center">
                 {HERO_STEPS.map((step, idx) => (
                   <div
@@ -777,7 +804,6 @@ export function HeroScrollStory() {
                 ))}
               </div>
 
-              {/* Bottom Slot: Final CTAs revealed at Step 4 + Scroll Cue */}
               <div className="pt-4">
                 <div
                   ref={ctaRef}
@@ -807,13 +833,11 @@ export function HeroScrollStory() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN (~58% -> 7 cols): Large 3D Sculpted Preview (Alternates Torn Paper / Organic Blob every 3h) */}
             <div
               ref={rightStageRef}
               className="col-span-7 flex items-center justify-center py-2 px-0 xl:px-2"
               style={{ perspective: "1450px" }}
             >
-              {/* Responsive SVG ClipPaths for Torn Paper & Organic Blob */}
               <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
                 <defs>
                   <clipPath id="torn-paper-outer" clipPathUnits="objectBoundingBox">
@@ -838,7 +862,6 @@ export function HeroScrollStory() {
                   className="relative w-full will-change-transform"
                   style={{ transformStyle: "preserve-3d" }}
                 >
-                  {/* DEPTH LAYER -1 (-42px): Whisper-Soft Under-Sheet Silhouette */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
@@ -860,17 +883,15 @@ export function HeroScrollStory() {
                     />
                   </div>
 
-                  {/* DEPTH LAYER 0 (0px): Main 3D Video Window Fading Seamlessly Into Page Ivory */}
                   <div
                     className={`relative ${
-                      isBlob ? "aspect-[16/12.5]" : "aspect-[16/11]"
-                    } max-h-[76vh] w-full`}
+                      isBlob ? "aspect-[16/12.8]" : "aspect-[16/11.5]"
+                    } max-h-[82vh] w-full`}
                     style={{
                       filter:
                         "drop-shadow(0 18px 34px rgba(22, 24, 20, 0.12)) drop-shadow(0 3px 8px rgba(22, 24, 20, 0.07))",
                     }}
                   >
-                    {/* Outer Rim Matched to Page Background (#f1efe8) */}
                     <div
                       className="relative h-full w-full bg-[var(--bg)]"
                       style={{
@@ -879,7 +900,6 @@ export function HeroScrollStory() {
                           : "url(#torn-paper-outer)",
                       }}
                     >
-                      {/* Inner Scroll-Scrubbed 120-Frame Sequence Surface */}
                       <div
                         className="relative h-full w-full overflow-hidden bg-[var(--bg)]"
                         style={{
@@ -893,14 +913,13 @@ export function HeroScrollStory() {
                           ariaLabel={currentStep.posterAlt}
                         />
 
-                        {/* Soft Multi-Layer Edge Feather Melting Into Page Ivory (#f1efe8) */}
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 z-20"
                           style={{
                             background: isBlob
-                              ? "radial-gradient(ellipse 72% 72% at 50% 50%, rgba(241,239,232,0) 56%, rgba(241,239,232,0.45) 84%, rgba(241,239,232,0.92) 100%)"
-                              : "radial-gradient(ellipse 76% 74% at 50% 50%, rgba(241,239,232,0) 54%, rgba(241,239,232,0.52) 82%, rgba(241,239,232,0.96) 100%)",
+                              ? "radial-gradient(ellipse 72% 72% at 50% 50%, rgba(var(--bg-rgb),0) 56%, rgba(var(--bg-rgb),0.45) 84%, rgba(var(--bg-rgb),0.92) 100%)"
+                              : "radial-gradient(ellipse 76% 74% at 50% 50%, rgba(var(--bg-rgb),0) 54%, rgba(var(--bg-rgb),0.52) 82%, rgba(var(--bg-rgb),0.96) 100%)",
                             boxShadow: isBlob
                               ? "inset 0 0 32px 10px var(--bg)"
                               : "inset 0 0 42px 14px var(--bg), inset 0 0 18px 6px var(--bg)",
@@ -909,7 +928,6 @@ export function HeroScrollStory() {
                       </div>
                     </div>
 
-                    {/* Crisp Organic Blob Fine Hairline Contour (Blob mode only) */}
                     {isBlob && (
                       <svg
                         aria-hidden="true"
@@ -920,10 +938,9 @@ export function HeroScrollStory() {
                         <path
                           d={ORGANIC_BLOB_PATH}
                           fill="none"
-                          stroke="#20221f"
+                          stroke="#38536F"
+                          strokeWidth="0.0028"
                           strokeOpacity="0.45"
-                          strokeWidth="1.25"
-                          vectorEffect="non-scaling-stroke"
                         />
                       </svg>
                     )}
@@ -935,8 +952,8 @@ export function HeroScrollStory() {
         </div>
       </div>
 
-      {/* ==================== MOBILE (< 1024px): UNIFIED STICKY FULL-BLEED STORY ==================== */}
-      <MobileStickyHero />
+      {/* ==================== MOBILE / TABLET (< 1024px): UNIFIED OFF-WHITE STICKY STAGE ==================== */}
+      <MobileStickyHero isBlob={isBlob} />
     </>
   );
 }

@@ -10,12 +10,14 @@
   --ht-border-strong: #8e8d85;
   --ht-muted-text: #686963; /* NOT #74756F: fails AA */
 
-  --bg: var(--ht-ivory);
-  --surface: var(--ht-paper);
+  /* Studio Alabaster Off-White: warmer than stark #ffffff, cleaner than beige #f1efe8 */
+  --bg-rgb: 248, 248, 246;
+  --bg: #f8f8f6;
+  --surface: #ffffff;
   --text: var(--ht-graphite);
   --text-2: var(--ht-muted-text);
   --accent: var(--ht-blue);
-  --line: var(--ht-border);
+  --line: #e2e2dc;
   --focus: 2px solid var(--ht-blue);
   --focus-offset: 3px;
   --radius: 0;

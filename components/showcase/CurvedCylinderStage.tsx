@@ -183,12 +183,12 @@ export function CurvedCylinderStage({
           const isPortrait = w < 768 || aspect < 1.05;
           return {
             aspect,
-            fov: isPortrait ? 41 : 33,
-            camY: isPortrait ? 0.6 : 0.54,
-            camZ: isPortrait ? 11.3 : 9.85,
-            lookY: -0.04,
-            radius: isPortrait ? 4.35 : 5.3,
-            panelHeight: isPortrait ? 2.28 : 2.66,
+            fov: isPortrait ? 38 : 33,
+            camY: isPortrait ? 0.48 : 0.54,
+            camZ: isPortrait ? 11.8 : 9.85,
+            lookY: -0.02,
+            radius: isPortrait ? 4.0 : 5.3,
+            panelHeight: isPortrait ? 2.05 : 2.66,
           };
         };
 
@@ -498,7 +498,7 @@ export function CurvedCylinderStage({
   return (
     <div
       ref={hostRef}
-      className="relative w-full max-w-full overflow-hidden h-[240px] sm:h-[clamp(295px,46vh,460px)] cursor-grab active:cursor-grabbing select-none"
+      className="relative w-full max-w-full overflow-hidden h-[275px] sm:h-[clamp(295px,46vh,460px)] cursor-grab active:cursor-grabbing select-none"
       role="img"
       aria-label={`3D curved cylindrical showcase displaying ${activeProject.name}: ${activeProject.headline}`}
     />

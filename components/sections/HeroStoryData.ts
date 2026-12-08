@@ -19,9 +19,9 @@ export const HERO_STEPS: HeroStoryStep[] = [
       { text: "more than ", highlight: "execution." },
     ],
     support: "Every strong product starts with a clear problem.",
-    videoSrc: "/media/hero/step-01-idea.mp4",
+    videoSrc: "/media/hero/the_spark.mp4",
     posterSrc: "/media/hero/step-01-idea.webp",
-    posterAlt: "Initial interface sketch and product concept drafting on studio desk",
+    posterAlt: "The spark — initial product vision and workspace sketch",
   },
   {
     num: "02",
@@ -32,7 +32,7 @@ export const HERO_STEPS: HeroStoryStep[] = [
       { text: "", highlight: "blueprint." },
     ],
     support: "Architecture, data models and interfaces aligned before code.",
-    videoSrc: "/media/hero/step-02-blueprint.mp4",
+    videoSrc: "/media/hero/idea_to_blue_109cdbfc.mp4",
     posterSrc: "/media/hero/step-02-blueprint.webp",
     posterAlt: "Architectural wireframe and structural system blueprint transformation",
   },
@@ -58,9 +58,9 @@ export const HERO_STEPS: HeroStoryStep[] = [
       { text: "Made to ", highlight: "matter." },
     ],
     support: "Products, systems and automation, delivered end to end.",
-    videoSrc: "/media/hero/step-04-product.mp4",
+    videoSrc: "/media/hero/built-to-wok_697e98a8.mp4",
     posterSrc: "/media/hero/step-04-product.webp",
-    posterAlt: "Finished digital product display environment from HafTech studio",
+    posterAlt: "Built to work — finished digital product showcase from HafTech studio",
   },
 ];
 

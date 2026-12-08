@@ -138,6 +138,18 @@ export default function ProjectsPage() {
                 </div>
               </article>
             ))}
+
+            <div className="mt-4 border border-dashed border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <span className="label text-xs text-[var(--ht-blue)]">&amp; More Systems</span>
+                <p className="mt-1.5 text-sm text-[var(--text-2)] max-w-xl">
+                  Additional SaaS utilities, API engines, and client tools are maintained in private repositories — reach out for walkthroughs tailored to your sector.
+                </p>
+              </div>
+              <Link href="/contact" className="btn btn-secondary text-xs font-mono uppercase tracking-wider shrink-0" style={{ textDecoration: "none" }}>
+                Explore more builds →
+              </Link>
+            </div>
           </div>
         )}
       </div>

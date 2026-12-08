@@ -1,14 +1,17 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Mail } from "lucide-react";
 import { nav } from "@/content/copy";
 
 export function SiteNav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Track scroll for desktop frosted transition
+  // Track scroll for frosted top bar
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
@@ -18,7 +21,7 @@ export function SiteNav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock body scroll & support Escape key when mobile drawer is open
+  // Lock body scroll & close on Escape when mobile drawer is open
   useEffect(() => {
     if (!open) return;
 
@@ -40,8 +43,8 @@ export function SiteNav() {
       <header
         className={`fixed md:sticky top-0 inset-x-0 z-[60] transition-colors duration-250 border-b ${
           isScrolled || open
-            ? "bg-[var(--bg)]/92 border-line shadow-2xs"
-            : "bg-[var(--bg)]/82 md:bg-transparent border-line/60 md:border-line"
+            ? "bg-[var(--bg)]/94 border-line shadow-2xs"
+            : "bg-[var(--bg)]/86 md:bg-transparent border-line/65 md:border-line"
         }`}
         style={{
           backdropFilter: "blur(12px)",
@@ -101,7 +104,7 @@ export function SiteNav() {
             </Link>
           </div>
 
-          {/* Mobile 2-Line Minimalist Menu Toggle (works reliably from any scroll position) */}
+          {/* Mobile 2-Line Minimalist Menu Toggle */}
           <button
             type="button"
             className="md:hidden inline-flex flex-col items-center justify-center w-11 h-11 -mr-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
@@ -129,22 +132,21 @@ export function SiteNav() {
         </div>
       </header>
 
-      {/* Mobile Full-Screen Drawer — Rendered OUTSIDE <header> so backdrop-filter
-          never traps position:fixed when scrolled down the page */}
+      {/* Mobile Full-Screen Editorial Minimal Drawer (matching reference design) */}
       <div
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
         aria-hidden={!open}
-        className={`md:hidden fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--bg)] text-[var(--text)] px-6 pt-20 pb-10 transition-all duration-300 ease-out ${
+        className={`md:hidden fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--bg)] text-[var(--text)] overflow-hidden transition-all duration-300 ease-out ${
           open
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-3 pointer-events-none"
         }`}
       >
         {/* Top Close Strip inside Drawer */}
-        <div className="fixed top-0 inset-x-0 h-14 px-5 flex items-center justify-between border-b border-line/70 bg-[var(--bg)]">
+        <div className="relative z-20 shrink-0 h-14 px-5 flex items-center justify-between border-b border-line bg-[var(--bg)]">
           <Link
             href="/"
             onClick={() => setOpen(false)}
@@ -164,66 +166,116 @@ export function SiteNav() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="inline-flex flex-col items-center justify-center w-11 h-11 -mr-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+            className="inline-flex items-center justify-center w-11 h-11 -mr-2 cursor-pointer text-[var(--text-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
             style={{ background: "none", border: 0 }}
           >
-            <span
-              aria-hidden="true"
-              className="block w-5 h-[1.5px] bg-[var(--text)]"
-              style={{ transform: "translateY(1px) rotate(45deg)" }}
-            />
-            <span
-              aria-hidden="true"
-              className="block w-5 h-[1.5px] bg-[var(--text)]"
-              style={{ transform: "translateY(-0.5px) rotate(-45deg)" }}
-            />
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="M3 3L15 15M15 3L3 15"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </div>
 
-        {/* Clean Spaced Navigation List */}
-        <nav aria-label="Mobile navigation" className="mt-4">
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }} className="divide-y divide-line">
-            {nav.map((n, i) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => setOpen(false)}
-                  className="flex items-baseline justify-between py-4 no-underline group"
-                >
-                  <span
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "clamp(1.65rem, 6vw, 2.15rem)",
-                      fontWeight: 500,
-                      letterSpacing: "-0.02em",
-                      color: "var(--text)",
-                    }}
-                  >
-                    {n.label}
-                  </span>
-                  <span className="font-mono text-[11px] text-[var(--ht-blue)] tracking-widest">
-                    0{i + 1}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* Drawer Body with Diagonal Navy Corner Accents + Editorial Numbered Nav */}
+        <div className="relative flex-1 flex flex-col justify-between px-6 pt-8 pb-7 overflow-y-auto">
+          {/* Top-Right Navy Corner Triangle Accent */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 w-10 h-10 bg-[var(--ht-blue)]"
+            style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
+          />
 
-        {/* Bottom Direct Studio CTA */}
-        <div className="pt-6 border-t border-line flex flex-col gap-3">
-          <Link
-            href="/contact"
-            tabIndex={open ? 0 : -1}
-            onClick={() => setOpen(false)}
-            className="btn w-full justify-center text-xs font-mono uppercase tracking-widest"
-          >
-            Start a project ↗
-          </Link>
-          <p className="font-mono text-[11px] text-[var(--text-2)] text-center tracking-wider">
-            haftechhq@gmail.com
-          </p>
+          {/* Bottom-Left Navy Corner Triangle Accent (just above bottom footer line) */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[126px] left-0 w-10 h-10 bg-[var(--ht-blue)]"
+            style={{ clipPath: "polygon(0 0, 0 100%, 100% 100%)" }}
+          />
+
+          {/* Clean Borderless Numbered Navigation List */}
+          <nav aria-label="Mobile navigation" className="relative z-10 my-auto py-4">
+            <ul className="space-y-2.5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {nav.map((n, i) => {
+                const isActive =
+                  pathname === n.href || (n.href !== "/" && pathname?.startsWith(n.href));
+                return (
+                  <li key={n.href}>
+                    <Link
+                      href={n.href}
+                      tabIndex={open ? 0 : -1}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between py-2.5 no-underline group"
+                    >
+                      <span className="flex items-center gap-4">
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center justify-center w-5 text-sm font-mono transition-colors"
+                          style={{ color: isActive ? "var(--ht-blue)" : "var(--ht-blue-hl)" }}
+                        >
+                          {isActive ? (
+                            <span className="h-2 w-2 rounded-full bg-[var(--ht-blue)]" />
+                          ) : (
+                            "↗"
+                          )}
+                        </span>
+                        <span
+                          className="transition-colors group-hover:text-[var(--ht-blue)]"
+                          style={{
+                            fontFamily: "var(--font-body)",
+                            fontSize: "clamp(1.38rem, 5.5vw, 1.7rem)",
+                            fontWeight: isActive ? 600 : 500,
+                            letterSpacing: "-0.015em",
+                            color: isActive ? "var(--ht-blue)" : "var(--text)",
+                          }}
+                        >
+                          {n.label}
+                        </span>
+                      </span>
+
+                      <span
+                        className="font-mono text-2xl font-light tracking-tight tabular-nums"
+                        style={{ color: "rgba(32, 34, 31, 0.2)" }}
+                      >
+                        0{i + 1}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Bottom Chamfered Navy CTA Button + Minimal Email Line */}
+          <div className="relative z-10 pt-4 border-t border-line flex flex-col items-center gap-4">
+            <Link
+              href="/contact"
+              tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
+              className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 font-mono text-xs font-semibold uppercase tracking-[0.16em] bg-[var(--ht-blue)] hover:opacity-95 transition-opacity no-underline"
+              style={{
+                color: "var(--ht-ivory)",
+                minHeight: 48,
+                clipPath:
+                  "polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px)",
+              }}
+            >
+              <span>Start a project</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+
+            <a
+              href="mailto:haftechhq@gmail.com"
+              tabIndex={open ? 0 : -1}
+              className="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-2)] hover:text-[var(--ht-blue)] transition-colors no-underline pb-1"
+            >
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>haftechhq@gmail.com</span>
+            </a>
+          </div>
         </div>
       </div>
     </>

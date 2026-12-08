@@ -1,7 +1,27 @@
 "use client";
 import React, { useState } from "react";
 
+const SESSION_FORMATS = [
+  "15-min Discovery Call",
+  "30-min Architecture Review",
+  "45-min Product Scoping",
+];
+
+const SESSION_SLOTS = [
+  "09:00 – 11:00 WAT (08:00 – 10:00 UTC)",
+  "12:00 – 15:00 WAT (11:00 – 14:00 UTC)",
+  "16:00 – 18:30 WAT (15:00 – 17:30 UTC)",
+];
+
+function getNextWeekdayDate() {
+  const d = new Date(Date.now() + 86400000);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+  return d.toISOString().split("T")[0];
+}
+
 export function ContactForm() {
+  const [mode, setMode] = useState<"enquiry" | "call">("enquiry");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -10,6 +30,11 @@ export function ContactForm() {
     budget: "",
     timeline: "",
     website_hp: "", // Honeypot field
+  });
+  const [callData, setCallData] = useState({
+    sessionFormat: SESSION_FORMATS[0],
+    date: getNextWeekdayDate(),
+    slot: SESSION_SLOTS[0],
   });
 
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -27,11 +52,24 @@ export function ContactForm() {
     setStatus("loading");
     setErrorMessage("");
 
+    const payload =
+      mode === "call"
+        ? {
+            ...formData,
+            projectType: `Call Booking · ${callData.sessionFormat}`,
+            timeline: `${callData.date} (${callData.slot})`,
+            message:
+              formData.message.trim().length >= 10
+                ? `Session request (${callData.sessionFormat} on ${callData.date}, ${callData.slot}): ${formData.message.trim()}`
+                : `Session booking request: ${callData.sessionFormat} on ${callData.date} (${callData.slot}). ${formData.message.trim()}`,
+          }
+        : formData;
+
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const json = await res.json();
@@ -52,7 +90,7 @@ export function ContactForm() {
         timeline: "",
         website_hp: "",
       });
-    } catch (err) {
+    } catch {
       setStatus("error");
       setErrorMessage("Network error. Please try sending directly via email.");
     }
@@ -60,15 +98,57 @@ export function ContactForm() {
 
   return (
     <div className="border border-line bg-surface p-6 sm:p-8">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-4 mb-6" role="tablist" aria-label="Contact mode">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "enquiry"}
+          onClick={() => {
+            setMode("enquiry");
+            setStatus("idle");
+          }}
+          className="font-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer"
+          style={{
+            borderColor: mode === "enquiry" ? "var(--ht-blue)" : "var(--line)",
+            backgroundColor: mode === "enquiry" ? "var(--ht-blue)" : "transparent",
+            color: mode === "enquiry" ? "var(--ht-ivory)" : "var(--text-2)",
+            fontWeight: 600,
+          }}
+        >
+          Project Enquiry
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "call"}
+          onClick={() => {
+            setMode("call");
+            setStatus("idle");
+          }}
+          className="font-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer"
+          style={{
+            borderColor: mode === "call" ? "var(--ht-blue)" : "var(--line)",
+            backgroundColor: mode === "call" ? "var(--ht-blue)" : "transparent",
+            color: mode === "call" ? "var(--ht-ivory)" : "var(--text-2)",
+            fontWeight: 600,
+          }}
+        >
+          Book a Call / Session
+        </button>
+      </div>
+
       {status === "success" ? (
         <div className="p-6 bg-[var(--bg)] border border-line" role="alert">
-          <p className="label text-xs text-[var(--accent)]">Enquiry Received</p>
+          <p className="label text-xs text-[var(--accent)]">
+            {mode === "call" ? "Session Request Received" : "Enquiry Received"}
+          </p>
           <h2 className="mt-2 text-xl font-medium" style={{ fontFamily: "var(--font-display)" }}>
             Thank you for reaching out.
           </h2>
           <p className="mt-2 text-sm text-[var(--text-2)] leading-relaxed">
-            Your message has been delivered to the studio inbox. We review technical specifications
-            and respond with initial scoping feedback within two business days.
+            {mode === "call"
+              ? `We received your ${callData.sessionFormat} request for ${callData.date} (${callData.slot}) and will confirm your invite link shortly.`
+              : "Your message has been delivered to the studio inbox. We review technical specifications and respond with initial scoping feedback within two business days."}
           </p>
           <button
             type="button"
@@ -137,68 +217,128 @@ export function ContactForm() {
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="projectType"
-                className="label text-xs block mb-1"
-                style={{ color: "var(--text)" }}
-              >
-                Project Focus
-              </label>
-              <select
-                id="projectType"
-                name="projectType"
-                value={formData.projectType}
-                onChange={handleChange}
-                className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-              >
-                <option value="Custom software / Web application">Custom software / Web app</option>
-                <option value="Backend & API engineering">Backend & API engineering</option>
-                <option value="Business workflow automation">Business automation</option>
-                <option value="System architecture review">Architecture consultation</option>
-                <option value="Other engagement">Other / Exploratory</option>
-              </select>
+          {mode === "call" ? (
+            <div className="grid gap-6 sm:grid-cols-3 border border-line bg-[var(--bg)] p-4">
+              <div>
+                <label
+                  htmlFor="sessionFormat"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Session Format
+                </label>
+                <select
+                  id="sessionFormat"
+                  value={callData.sessionFormat}
+                  onChange={(e) => setCallData((prev) => ({ ...prev, sessionFormat: e.target.value }))}
+                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                >
+                  {SESSION_FORMATS.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="sessionDate"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Preferred Date
+                </label>
+                <input
+                  type="date"
+                  id="sessionDate"
+                  min={getNextWeekdayDate()}
+                  value={callData.date}
+                  onChange={(e) => setCallData((prev) => ({ ...prev, date: e.target.value }))}
+                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="sessionSlot"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Time Window
+                </label>
+                <select
+                  id="sessionSlot"
+                  value={callData.slot}
+                  onChange={(e) => setCallData((prev) => ({ ...prev, slot: e.target.value }))}
+                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                >
+                  {SESSION_SLOTS.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
             </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="projectType"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Project Focus
+                </label>
+                <select
+                  id="projectType"
+                  name="projectType"
+                  value={formData.projectType}
+                  onChange={handleChange}
+                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                >
+                  <option value="Custom software / Web application">Custom software / Web app</option>
+                  <option value="Backend & API engineering">Backend & API engineering</option>
+                  <option value="Business workflow automation">Business automation</option>
+                  <option value="System architecture review">Architecture consultation</option>
+                  <option value="Other engagement">Other / Exploratory</option>
+                </select>
+              </div>
 
-            <div>
-              <label
-                htmlFor="budget"
-                className="label text-xs block mb-1"
-                style={{ color: "var(--text)" }}
-              >
-                Target Budget (Optional)
-              </label>
-              <input
-                type="text"
-                id="budget"
-                name="budget"
-                value={formData.budget}
-                onChange={handleChange}
-                placeholder="e.g. $5k - $15k"
-                className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-              />
-            </div>
+              <div>
+                <label
+                  htmlFor="budget"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Target Budget (Optional)
+                </label>
+                <input
+                  type="text"
+                  id="budget"
+                  name="budget"
+                  value={formData.budget}
+                  onChange={handleChange}
+                  placeholder="e.g. $5k - $15k"
+                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                />
+              </div>
 
-            <div>
-              <label
-                htmlFor="timeline"
-                className="label text-xs block mb-1"
-                style={{ color: "var(--text)" }}
-              >
-                Target Timeline (Optional)
-              </label>
-              <input
-                type="text"
-                id="timeline"
-                name="timeline"
-                value={formData.timeline}
-                onChange={handleChange}
-                placeholder="e.g. Q1 launch / 6 weeks"
-                className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-              />
+              <div>
+                <label
+                  htmlFor="timeline"
+                  className="label text-xs block mb-1"
+                  style={{ color: "var(--text)" }}
+                >
+                  Target Timeline (Optional)
+                </label>
+                <input
+                  type="text"
+                  id="timeline"
+                  name="timeline"
+                  value={formData.timeline}
+                  onChange={handleChange}
+                  placeholder="e.g. Q1 launch / 6 weeks"
+                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div>
             <label
@@ -206,16 +346,23 @@ export function ContactForm() {
               className="label text-xs block mb-1"
               style={{ color: "var(--text)" }}
             >
-              Project Specifications & Context <span className="text-[var(--accent)]">*</span>
+              {mode === "call"
+                ? "Call Agenda / Project Notes"
+                : "Project Specifications & Context"}{" "}
+              {mode === "enquiry" && <span className="text-[var(--accent)]">*</span>}
             </label>
             <textarea
               id="message"
               name="message"
-              required
-              rows={5}
+              required={mode === "enquiry"}
+              rows={mode === "call" ? 4 : 5}
               value={formData.message}
               onChange={handleChange}
-              placeholder="What are you building? Outline your current constraints, existing stack, and primary objectives."
+              placeholder={
+                mode === "call"
+                  ? "What would you like to cover on the call? Outline goals, stack, or questions."
+                  : "What are you building? Outline your current constraints, existing stack, and primary objectives."
+              }
               className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] p-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] leading-relaxed"
             />
           </div>
@@ -233,7 +380,11 @@ export function ContactForm() {
               className="btn justify-center"
               style={{ minHeight: 48 }}
             >
-              {status === "loading" ? "Submitting..." : "Send project enquiry"}
+              {status === "loading"
+                ? "Submitting..."
+                : mode === "call"
+                ? "Request session slot"
+                : "Send project enquiry"}
             </button>
 
             <span className="label text-[11px] text-[var(--text-2)]">

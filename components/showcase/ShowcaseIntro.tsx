@@ -73,7 +73,7 @@ export function ShowcaseIntro({ totalProjects }: { totalProjects: number }) {
           </span>
         </div>
         <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[var(--text)] uppercase">
-          {String(totalProjects).padStart(2, "0")} Flagship Cases
+          {String(totalProjects).padStart(2, "0")} New Builds Per Sector
         </span>
       </div>
 
@@ -90,7 +90,7 @@ export function ShowcaseIntro({ totalProjects }: { totalProjects: number }) {
       >
         <span className="block overflow-hidden">
           <span data-intro-line className="block">
-            One Flagship Project, Per Sector.
+            New Projects Per Sector.
           </span>
         </span>
       </h2>

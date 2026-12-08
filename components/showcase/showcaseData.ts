@@ -23,7 +23,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
   {
     id: "deendrip",
     num: "01",
-    slug: "deendrip",
+    slug: "deen-drip",
+    href: "/work/deen-drip",
     sector: "E-Commerce & Streetwear",
     name: "Deen Drip",
     headline: "Faith-driven streetwear & apparel storefront",
@@ -85,6 +86,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     id: "kranich-immobilien",
     num: "04",
     slug: "kranich-immobilien",
+    href: "/work/kranich-immobilien",
     sector: "Real Estate & Spatial Intelligence",
     name: "Kranich Immobilien",
     headline: "German regional property brokerage & market platform",

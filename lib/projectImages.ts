@@ -3,6 +3,10 @@ export const PROJECT_IMAGES: Record<string, { src: string; alt: string }> = {
     src: "/media/deendrip-hero.webp",
     alt: "Deen Drip streetwear storefront hero — Made to Move, Grounded in Faith",
   },
+  "deen-drip": {
+    src: "/media/deendrip-hero.webp",
+    alt: "Deen Drip streetwear storefront hero — Made to Move, Grounded in Faith",
+  },
   axiora: {
     src: "/media/axiora-dashboard.webp",
     alt: "Axiora AI-native business operating system dashboard",
@@ -23,13 +27,29 @@ export const PROJECT_IMAGES: Record<string, { src: string; alt: string }> = {
     src: "/media/wahalacheck-bot.webp",
     alt: "WahalaCheck real-time Telegram civic intelligence bot",
   },
-  jimmarof: {
-    src: "/media/sector-commerce.jpg",
-    alt: "Jimmarof multi-vendor e-commerce marketplace architecture",
-  },
   realtyintel: {
-    src: "/media/process-architect.jpg",
-    alt: "RealtyIntel real-estate lead intelligence architecture",
+    src: "/media/realtyintel-dashboard.webp",
+    alt: "RealtyIntel internal real-estate agency pipeline manager",
+  },
+  "blessing-poultries": {
+    src: "/media/blessing-poultries.webp",
+    alt: "Blessing Poultries Farm production and veterinary care storefront",
+  },
+  "raws-apparel": {
+    src: "/media/raws-apparel.webp",
+    alt: "Raws Apparel unified fashion discovery and tailoring storefront",
+  },
+  "retention-saas": {
+    src: "/media/retention-saas.webp",
+    alt: "Multi-channel customer retention and lifecycle automation engine",
+  },
+  "auth-dashboard-system": {
+    src: "/media/auth-dashboard.webp",
+    alt: "Role-based authentication and distributed systems dashboard",
+  },
+  "chat-app-v2": {
+    src: "/media/chat-app-v2.webp",
+    alt: "Real-time Socket.IO messaging interface across mobile threads",
   },
 };
 
