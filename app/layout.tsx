@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "../styles/globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -13,6 +14,7 @@ import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
 import { getSiteSettingsAsync } from "@/lib/content";
 
 const siteUrl = getSiteUrl();
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-KLDWXQ47";
 
 export const viewport: Viewport = {
   themeColor: "#283949",
@@ -107,6 +109,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <Script id="google-tag-manager" strategy="beforeInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${GTM_ID}');`}
+        </Script>
         <link rel="preload" href="/fonts/Boska-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {gscVerify && <meta name="google-site-verification" content={gscVerify} />}
@@ -115,6 +124,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd data={websiteJsonLd} />
       </head>
       <body suppressHydrationWarning>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <StudioPreloader />
         <PageAtmosphere />
         <SmoothScroll>
