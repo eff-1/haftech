@@ -111,6 +111,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
   min-height: 48px;
   padding-inline: var(--s-5);
   font-weight: 500;

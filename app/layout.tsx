@@ -13,6 +13,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { getSiteUrl } from "@/lib/seo";
 import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
+import { AppMotionRoot } from "@/components/motion/AppMotionRoot";
 import { getSiteSettingsAsync } from "@/lib/content";
 
 const siteUrl = getSiteUrl();
@@ -152,17 +153,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             title="Google Tag Manager"
           />
         </noscript>
-        <StudioPreloader />
-        <PageAtmosphere />
-        <SmoothScroll>
-          <a className="skip-link" href="#main">Skip to content</a>
-          <BuildLineRail />
-          <SiteNav />
-          <main id="main" className="relative z-10">{children}</main>
-          <SiteFooter />
-        </SmoothScroll>
-        <SiteTelemetry gaMeasurementId={gaMeasurementId} />
-        <FloatingWhatsApp whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER} />
+        <AppMotionRoot>
+          <StudioPreloader />
+          <PageAtmosphere />
+          <SmoothScroll>
+            <a className="skip-link" href="#main">Skip to content</a>
+            <BuildLineRail />
+            <SiteNav />
+            <main id="main" className="relative z-10">{children}</main>
+            <SiteFooter />
+          </SmoothScroll>
+          <SiteTelemetry gaMeasurementId={gaMeasurementId} />
+          <FloatingWhatsApp whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER} />
+        </AppMotionRoot>
       </body>
     </html>
   );

@@ -250,7 +250,7 @@ export default async function FounderPage() {
 
         <ClosingBrief
           directEmail={process.env.CONTACT_TO_EMAIL || "ariyofaruq1@gmail.com"}
-          whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}
+          whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348128653553"}
         />
 
         <div className="mt-8 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[var(--text-2)]">

@@ -6,7 +6,7 @@ import { ClosingBrief } from "@/components/sections/ClosingBrief";
 export function ClosingCta() {
   // Contact channels come from env config, never invented.
   const email = process.env.CONTACT_TO_EMAIL;
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348128653553";
 
   return (
     <section

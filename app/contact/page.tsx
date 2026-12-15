@@ -49,6 +49,21 @@ export default function ContactPage() {
             </div>
 
             <div>
+              <p className="label text-xs mb-1">Fast Connection</p>
+              <a
+                href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348128653553").replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hi HafTech, I'd like to discuss a software project with your team.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[var(--ht-blue)] text-[var(--ht-ivory)] pl-5 pr-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-[#25374d] transition-colors"
+                style={{
+                  clipPath: "polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%, 8% 50%)",
+                }}
+              >
+                Send a text on WhatsApp ↗
+              </a>
+            </div>
+
+            <div>
               <p className="label text-xs mb-1">Response Expectations</p>
               <p className="text-xs text-[var(--text-2)] leading-relaxed">
                 Initial replies include technical review and clarification questions. We do not

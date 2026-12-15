@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { WhatsAppIcon } from "@/components/ui/FloatingWhatsApp";
 
 interface ClosingBriefProps {
   directEmail?: string;
@@ -39,6 +40,37 @@ function getDefaultCallDate() {
 
 export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [docked, setDocked] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      !document.getElementById("closing-contact") &&
+      !document.getElementById("contact") &&
+      !document.getElementById("founder-contact")
+  );
+
+  useEffect(() => {
+    const updateDocked = () => {
+      const vh = window.innerHeight || 800;
+      const target =
+        document.getElementById("closing-contact") ||
+        document.getElementById("contact") ||
+        document.getElementById("founder-contact");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const startDist = vh + 420;
+      const endDist = vh * 0.62;
+      const raw = (startDist - rect.top) / Math.max(1, startDist - endDist);
+      setDocked(raw >= 0.99);
+    };
+
+    updateDocked();
+    window.addEventListener("scroll", updateDocked, { passive: true });
+    window.addEventListener("resize", updateDocked, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateDocked);
+      window.removeEventListener("resize", updateDocked);
+    };
+  }, []);
   const [mode, setMode] = useState<"brief" | "call">("brief");
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -116,11 +148,11 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
   return (
     <div className="relative z-10 mt-8">
       {!isOpen ? (
-        <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <Link
             href="/contact"
-            className="btn inline-flex items-center justify-center px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer shadow-xs hover:shadow-sm"
-            style={{ minHeight: 48, textDecoration: "none" }}
+            className="btn inline-flex items-center justify-center px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider cursor-pointer shadow-xs hover:shadow-sm"
+            style={{ minHeight: 38, textDecoration: "none" }}
           >
             Classic form →
           </Link>
@@ -132,11 +164,11 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
               setStatus("idle");
               setIsOpen(true);
             }}
-            className="btn btn-secondary inline-flex items-center justify-center gap-2.5 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
-            style={{ minHeight: 48 }}
+            className="btn btn-secondary inline-flex items-center justify-center gap-2 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+            style={{ minHeight: 38 }}
           >
             <span
-              className="w-2 h-2 rounded-full bg-[var(--ht-blue)]"
+              className="w-1.5 h-1.5 rounded-full bg-[var(--ht-blue)]"
               aria-hidden="true"
             />
             <span>Book a Call</span>
@@ -150,26 +182,32 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
               setStatus("idle");
               setIsOpen(true);
             }}
-            className="inline-flex items-center justify-center px-3 py-3 font-mono text-xs uppercase tracking-wider underline underline-offset-4 text-[var(--ht-blue)] hover:text-[var(--text)] cursor-pointer"
-            style={{ minHeight: 48 }}
+            className="inline-flex items-center justify-center px-2.5 py-2 font-mono text-[11px] uppercase tracking-wider underline underline-offset-4 text-[var(--ht-blue)] hover:text-[var(--text)] cursor-pointer"
+            style={{ minHeight: 38 }}
           >
             Guided brief
           </button>
 
-          {whatsappHref && (
-            <motion.a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, scale: 0.78, y: 12 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ type: "spring", stiffness: 320, damping: 18 }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider border border-[#25D366]/40 bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366]/20 transition-colors"
-              style={{ minHeight: 48 }}
-            >
-              <span>Send a text ↗</span>
-            </motion.a>
+          {whatsappHref && docked && (
+            <div className="relative inline-flex items-center">
+              <div
+                className="bg-[var(--ht-blue)] hover:bg-[#25374d] transition-colors shadow-sm"
+                style={{
+                  clipPath: "polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%, 8% 50%)",
+                }}
+              >
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 pl-4 pr-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider no-underline"
+                  style={{ minHeight: 38, color: "#f7f5f0" }}
+                >
+                  <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span>Send a text</span>
+                </a>
+              </div>
+            </div>
           )}
 
           {directEmail && !whatsappHref && (

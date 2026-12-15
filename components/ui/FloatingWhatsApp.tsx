@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { motion } from "framer-motion";
 
 const DEFAULT_WA_MESSAGE =
   "Hi HafTech, I'd like to discuss a software project with your team.";
@@ -24,63 +24,96 @@ export function FloatingWhatsApp({
 }: {
   whatsappNumber?: string;
 }) {
-  const { scrollY } = useScroll();
-  const [visible, setVisible] = useState(false);
-  const [atContact, setAtContact] = useState(
-    () => typeof window !== "undefined" && window.location.pathname === "/contact"
-  );
-
-  const cleanNumber = (whatsappNumber || "2348000000000").replace(/[^\d]/g, "");
-  const href = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}`;
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setVisible(latest > 220);
+  const [scrollState, setScrollState] = useState({
+    visible: false,
+    progress: 0, // 0 = parked side circle, 0..1 = scrubbing toward contact, 1 = docked inside contact
   });
 
-  useEffect(() => {
-    const target =
-      document.getElementById("contact") ||
-      document.getElementById("founder-contact");
-    if (!target) {
-      return;
-    }
+  const cleanNumber = (whatsappNumber || "2348128653553").replace(/[^\d]/g, "");
+  const href = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}`;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setAtContact(entry.isIntersecting);
-      },
-      { threshold: 0.25 }
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
+  useEffect(() => {
+    const updateFromScroll = () => {
+      const y = window.scrollY;
+      const vh = window.innerHeight || 800;
+      const target =
+        document.getElementById("closing-contact") ||
+        document.getElementById("contact") ||
+        document.getElementById("founder-contact");
+
+      if (!target) {
+        setScrollState({ visible: false, progress: 1 });
+        return;
+      }
+
+      const rect = target.getBoundingClientRect();
+      // Start scrubbing smoothly 420px before the contact section enters the bottom of the viewport,
+      // and finish docking once the contact section is comfortably in view.
+      const startDist = vh + 420;
+      const endDist = vh * 0.62;
+      const raw = (startDist - rect.top) / Math.max(1, startDist - endDist);
+      const progress = Math.max(0, Math.min(1, raw));
+
+      setScrollState({
+        visible: y > 180 && progress < 0.99,
+        progress,
+      });
+    };
+
+    updateFromScroll();
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("resize", updateFromScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("resize", updateFromScroll);
+    };
   }, []);
 
-  if (!visible || atContact) return null;
+  if (!scrollState.visible) return null;
+
+  const p = scrollState.progress;
+  // Banked/tilted slightly in mid-scroll, straightening as it settles
+  const bankDeg = -14 * Math.sin(p * Math.PI);
+  // Moves gently left and up from bottom-right corner toward the contact CTA row
+  const shiftX = -p * 140;
+  const shiftY = -p * 110;
+  const showLabel = p > 0.35;
 
   return (
     <motion.div
       drag
       dragMomentum={false}
       dragElastic={0.12}
-      initial={{ opacity: 0, scale: 0.8, y: 20 }}
-      animate={{
-        opacity: 0.82,
-        scale: 0.94,
-        y: 0,
+      style={{
+        transform: `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${bankDeg}deg)`,
+        opacity: 0.82 + p * 0.18,
       }}
-      exit={{ opacity: 0, scale: 0.75, y: 24 }}
       whileHover={{ opacity: 1, scale: 1.04 }}
-      transition={{ type: "spring", stiffness: 260, damping: 22 }}
-      className="fixed bottom-5 right-5 z-50 cursor-grab active:cursor-grabbing"
+      className="fixed bottom-5 right-5 z-50 cursor-grab active:cursor-grabbing will-change-transform"
     >
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Send a text on WhatsApp"
-        className="flex items-center justify-center rounded-full border border-[#25D366]/40 bg-[var(--surface)]/75 p-3 text-[#128C7E] backdrop-blur-md shadow-md transition-colors hover:bg-[var(--surface)]"
+        className="flex items-center justify-center gap-1.5 border border-[var(--ht-blue)]/30 backdrop-blur-md shadow-md transition-colors"
+        style={{
+          backgroundColor: p > 0.45 ? "var(--ht-blue)" : "rgba(250, 249, 246, 0.78)",
+          color: p > 0.45 ? "#f7f5f0" : "var(--ht-blue)",
+          borderRadius: p > 0.45 ? "2px" : "9999px",
+          padding: showLabel ? "8px 16px 8px 14px" : "10px",
+          clipPath:
+            p > 0.45
+              ? "polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%, 8% 50%)"
+              : undefined,
+        }}
       >
-        <WhatsAppIcon className="h-5 w-5 shrink-0" />
+        <WhatsAppIcon className="h-4 w-4 shrink-0" />
+        {showLabel && (
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap">
+            Send a text
+          </span>
+        )}
       </a>
     </motion.div>
   );

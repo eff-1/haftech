@@ -445,17 +445,17 @@ function MobileStickyHero({ isBlob }: { isBlob: boolean }) {
           </p>
 
           {stepIdx === HERO_STEPS.length - 1 ? (
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/contact"
-                className="btn justify-center font-mono text-[11px] font-semibold uppercase tracking-wider px-4"
+                className="btn flex-1 justify-center whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-wider px-4"
                 style={{ minHeight: 44 }}
               >
                 Start a project
               </Link>
               <Link
                 href="/work"
-                className="btn btn-secondary justify-center font-mono text-[11px] uppercase tracking-wider px-4"
+                className="btn btn-secondary flex-1 justify-center whitespace-nowrap font-mono text-[11px] uppercase tracking-wider px-4"
                 style={{ minHeight: 44 }}
               >
                 See the work
@@ -726,23 +726,6 @@ export function HeroScrollStory() {
         ref={desktopPinRef}
         className="hidden lg:flex relative z-10 min-h-screen w-full items-center pt-20 pb-10 overflow-x-clip"
       >
-        {/* Subtle Architectural Blueprint Coordinate Cells behind Desktop Hero */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute top-[14%] left-[4%] h-16 w-20 border border-[var(--ht-blue)]/[0.11] bg-[var(--ht-blue)]/[0.03] px-2 py-1.5 font-mono text-[9px] text-[var(--ht-blue)]/45 flex flex-col justify-between">
-            <span>GRID // 01</span>
-            <span>+14.02</span>
-          </div>
-          <div className="absolute top-[16%] right-[4%] h-14 w-24 border border-[var(--ht-blue)]/[0.12] bg-[var(--surface)]/60 px-2.5 py-1.5 font-mono text-[9px] text-[var(--ht-blue)]/50 flex items-center justify-center">
-            SYS.ARCH // V2
-          </div>
-          <div className="absolute bottom-[12%] left-[38%] h-12 w-24 border border-[var(--ht-blue)]/[0.10] bg-[var(--surface)]/55 px-2 py-1 font-mono text-[9px] text-[var(--ht-blue)]/45 flex items-center justify-center">
-            60FPS · LOCKED
-          </div>
-          <div className="absolute bottom-[10%] right-[5%] h-16 w-16 border border-[var(--ht-blue)]/[0.12] bg-[var(--ht-blue)]/[0.03] flex items-center justify-center font-mono text-[9px] text-[var(--ht-blue)]/45">
-            [04]
-          </div>
-        </div>
-
         <div className="wrap w-full">
           <div className="grid grid-cols-12 gap-8 xl:gap-12 items-center">
             <div className="col-span-5 flex flex-col justify-between min-h-[min(68vh,540px)] py-2">
