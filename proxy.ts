@@ -27,7 +27,11 @@ export function proxy(request: NextRequest) {
     const suffix = pathname.slice(slug.length + 1);
     const url = request.nextUrl.clone();
     url.pathname = `/internal-console${suffix}`;
-    const res = NextResponse.rewrite(url);
+    const reqHeaders = new Headers(request.headers);
+    reqHeaders.set("x-haftech-console", "1");
+    const res = NextResponse.rewrite(url, {
+      request: { headers: reqHeaders },
+    });
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     res.headers.set("Cache-Control", "no-store, private");
     res.headers.set("X-Frame-Options", "DENY");

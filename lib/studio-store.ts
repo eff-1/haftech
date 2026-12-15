@@ -6,9 +6,11 @@ import { copy, philosophy } from "@/content/copy";
 import {
   Article,
   ArticleFile,
+  ClientReview,
   CmsSettings,
   CmsSiteContent,
   MediaAsset,
+  PartnerBrand,
   Project,
   ProjectFile,
 } from "@/lib/schema";
@@ -51,6 +53,8 @@ export interface RateLimitRecord {
 export interface StudioStoreData {
   projects: Project[];
   articles: Article[];
+  reviews: ClientReview[];
+  partners: PartnerBrand[];
   siteContent: CmsSiteContent;
   settings: CmsSettings;
   media: MediaAsset[];
@@ -138,10 +142,45 @@ export function getDefaultSettings(): CmsSettings {
   };
 }
 
+function getDefaultPartners(): PartnerBrand[] {
+  return [
+    {
+      id: "brand-deendrip",
+      name: "Deen Drip",
+      logoUrl: "/brand/partners/deendrip.webp",
+      sector: "Streetwear E-Commerce",
+      visible: true,
+    },
+    {
+      id: "brand-telluxa",
+      name: "Telluxa",
+      logoUrl: "/brand/partners/telluxa.webp",
+      sector: "Digital Solutions Partner",
+      visible: true,
+    },
+    {
+      id: "brand-raws-apparel",
+      name: "Raws Apparel",
+      logoUrl: "/brand/partners/raws-apparel.webp",
+      sector: "Bespoke Fashion & Tailoring",
+      visible: true,
+    },
+    {
+      id: "brand-stephotec",
+      name: "Stephotec Computer Technologies Ltd",
+      logoUrl: "/brand/partners/stephotec.webp",
+      sector: "Enterprise IT & Engineering",
+      visible: true,
+    },
+  ];
+}
+
 function createInitialStore(): StudioStoreData {
   return {
     projects: getSeedProjects(),
     articles: getSeedArticles(),
+    reviews: [],
+    partners: getDefaultPartners(),
     siteContent: getDefaultSiteContent(),
     settings: getDefaultSettings(),
     media: scanStaticMedia(),
@@ -284,6 +323,8 @@ function hydrateStoreDefaults(raw: Partial<StudioStoreData>): StudioStoreData {
   return {
     projects: Array.isArray(raw.projects) && raw.projects.length > 0 ? raw.projects : seed.projects,
     articles: Array.isArray(raw.articles) && raw.articles.length > 0 ? raw.articles : seed.articles,
+    reviews: Array.isArray(raw.reviews) ? raw.reviews : seed.reviews,
+    partners: Array.isArray(raw.partners) && raw.partners.length > 0 ? raw.partners : seed.partners,
     siteContent: { ...seed.siteContent, ...(raw.siteContent || {}) },
     settings: {
       ...seed.settings,

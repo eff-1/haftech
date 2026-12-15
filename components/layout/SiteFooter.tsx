@@ -152,6 +152,17 @@ export async function SiteFooter() {
                     </a>
                   </li>
                 )}
+                <li>
+                  <a
+                    href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348000000000").replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hi HafTech, I'd like to discuss a software project with your team.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm text-[var(--text)] hover:text-[#128C7E] transition-colors no-underline py-1"
+                  >
+                    <span className="text-[var(--text)]">WhatsApp</span>
+                    <span className="text-xs text-[var(--text-2)]" aria-hidden="true">↗</span>
+                  </a>
+                </li>
               </ul>
             </nav>
           </div>

@@ -32,7 +32,7 @@ export function FounderIntro() {
           <RevealOnScroll className="lg:col-span-4">
             <ImageMask aspectRatio="4 / 5" className="border border-line bg-surface relative overflow-hidden shadow-md rounded-xs">
               <Image
-                src="/media/founder-portrait.jpg"
+                src="/brand/founder-portrait.jpg"
                 alt="Faruq Ariyo — Founder & Systems Engineer at HafTech"
                 fill
                 sizes="(max-width: 1024px) 100vw, 35vw"

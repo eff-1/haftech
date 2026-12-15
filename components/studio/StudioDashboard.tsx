@@ -12,18 +12,29 @@ import {
   Globe,
   Image as ImageIcon,
   LogOut,
+  MessageSquareQuote,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
 } from "lucide-react";
-import type { Article, CmsSettings, CmsSiteContent, MediaAsset, Project } from "@/lib/schema";
+import type {
+  Article,
+  ClientReview,
+  CmsSettings,
+  CmsSiteContent,
+  MediaAsset,
+  PartnerBrand,
+  Project,
+} from "@/lib/schema";
 import type { Ga4Summary, SearchConsoleSummary } from "@/lib/google-integrations";
+import { ReviewsTabPanel } from "@/components/studio/ReviewsTabPanel";
 
 type TabId =
   | "overview"
   | "seo"
   | "projects"
   | "insights"
+  | "reviews"
   | "content"
   | "media"
   | "analytics"
@@ -32,6 +43,8 @@ type TabId =
 export interface DashboardPayload {
   projects: Project[];
   articles: Article[];
+  reviews: ClientReview[];
+  partners: PartnerBrand[];
   siteContent: CmsSiteContent;
   settings: CmsSettings;
   media: MediaAsset[];
@@ -72,6 +85,7 @@ const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: 
   { id: "seo", label: "SEO Performance", icon: Search },
   { id: "projects", label: "Projects", icon: FolderKanban },
   { id: "insights", label: "Insights", icon: FileText },
+  { id: "reviews", label: "Reviews & Brands", icon: MessageSquareQuote },
   { id: "content", label: "Site Content", icon: Globe },
   { id: "media", label: "Media Library", icon: ImageIcon },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
@@ -86,7 +100,8 @@ export function StudioDashboard({ initialData }: { initialData: DashboardPayload
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Project editor state
+  // Project & search state
+  const [projectSearch, setProjectSearch] = useState("");
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
 
@@ -351,105 +366,154 @@ export function StudioDashboard({ initialData }: { initialData: DashboardPayload
     }
   };
 
+  const activeTabMeta = TABS.find((t) => t.id === tab) || TABS[0];
+
   return (
-    <div className="wrap py-8 sm:py-12 min-h-screen">
-      {/* Top Studio Header Bar */}
-      <header className="border border-line border-t-2 border-t-[var(--ht-blue)] bg-[var(--surface)] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <Image src="/brand/ht-symbol.png" alt="HafTech" width={36} height={36} className="rounded-sm" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-medium text-[var(--text)]" style={{ fontFamily: "var(--font-display)" }}>
-                HafTech Operations Console
-              </h1>
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-line bg-[var(--bg)] text-[var(--ht-blue)]">
-                {data.integrations.storageBackend}
-              </span>
+    <div className="min-h-screen bg-[var(--bg)] flex flex-col lg:flex-row">
+      {/* ==================== DEDICATED LEFT SIDEBAR (DESKTOP) ==================== */}
+      <aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-line bg-[var(--surface)] flex flex-col justify-between">
+        <div>
+          <div className="p-5 border-b border-line flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Image src="/brand/ht-symbol.png" alt="HafTech" width={34} height={34} className="rounded-sm" />
+              <div>
+                <p className="text-sm font-semibold text-[var(--text)]" style={{ fontFamily: "var(--font-display)" }}>
+                  HafTech Control
+                </p>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--ht-blue)]">
+                  {data.integrations.storageBackend}
+                </span>
+              </div>
             </div>
-            <p className="text-xs text-[var(--text-2)]">
-              Private Search Visibility, CMS &amp; Real Telemetry Control
-            </p>
           </div>
+
+          <nav aria-label="Studio console sections" className="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+            {TABS.map((t) => {
+              const Icon = t.icon;
+              const active = tab === t.id;
+              const badge =
+                t.id === "projects"
+                  ? data.projects.length
+                  : t.id === "insights"
+                  ? data.articles.length
+                  : t.id === "reviews"
+                  ? data.reviews.length + data.partners.length
+                  : null;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className="flex items-center justify-between gap-2.5 font-mono text-[11px] uppercase tracking-wider px-3 py-2.5 transition-colors cursor-pointer shrink-0 text-left"
+                  style={{
+                    backgroundColor: active ? "var(--ht-blue)" : "transparent",
+                    color: active ? "var(--ht-ivory)" : "var(--text-2)",
+                    fontWeight: active ? 600 : 500,
+                  }}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t.label}</span>
+                  </span>
+                  {badge !== null && (
+                    <span
+                      className="text-[10px] px-1.5 py-0.2"
+                      style={{
+                        opacity: active ? 0.9 : 0.65,
+                      }}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex border border-line bg-[var(--bg)] p-0.5">
-            {([7, 30, 90] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => {
-                  setDays(d);
-                  refreshData(d);
-                }}
-                className="font-mono text-[11px] px-2.5 py-1.5 cursor-pointer"
-                style={{
-                  backgroundColor: days === d ? "var(--ht-blue)" : "transparent",
-                  color: days === d ? "var(--ht-ivory)" : "var(--text-2)",
-                  fontWeight: days === d ? 600 : 400,
-                }}
-              >
-                {d}d
-              </button>
-            ))}
-          </div>
-
+        <div className="hidden lg:block p-4 border-t border-line space-y-2">
           <Link
             href="/"
             target="_blank"
-            className="btn btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-2 no-underline"
+            className="btn btn-secondary w-full justify-center font-mono text-[11px] uppercase tracking-wider px-3 py-2 no-underline"
           >
             View Live Site ↗
           </Link>
-
           <button
             type="button"
             onClick={handleLogout}
-            className="btn btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-2 inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn btn-secondary w-full justify-center font-mono text-[11px] uppercase tracking-wider px-3 py-2 inline-flex items-center gap-1.5 cursor-pointer text-[#991b1b]"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign out</span>
           </button>
         </div>
-      </header>
+      </aside>
 
-      {notice && (
-        <div
-          role="status"
-          className={`mt-4 border px-4 py-3 font-mono text-xs ${
-            notice.kind === "ok"
-              ? "border-[#86efac] bg-[#f0fdf4] text-[#166534]"
-              : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
-          }`}
-        >
-          {notice.text}
-        </div>
-      )}
+      {/* ==================== MAIN FULL-BLEED WORKSPACE ==================== */}
+      <div className="flex-1 min-w-0">
+        <header className="border-b border-line bg-[var(--surface)] px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-medium text-[var(--text)]" style={{ fontFamily: "var(--font-display)" }}>
+              {activeTabMeta.label}
+            </h1>
+            <p className="text-xs text-[var(--text-2)]">
+              Private Search Visibility, CMS &amp; Real Telemetry
+            </p>
+          </div>
 
-      {/* Navigation Tabs */}
-      <nav aria-label="Studio console sections" className="mt-5 flex flex-wrap gap-1.5 border-b border-line pb-3">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider px-3.5 py-2.5 border transition-colors cursor-pointer"
-              style={{
-                borderColor: active ? "var(--ht-blue)" : "var(--line)",
-                backgroundColor: active ? "var(--ht-blue)" : "var(--surface)",
-                color: active ? "var(--ht-ivory)" : "var(--text-2)",
-                fontWeight: active ? 600 : 500,
-              }}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex border border-line bg-[var(--bg)] p-0.5">
+              {([7, 30, 90] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => {
+                    setDays(d);
+                    refreshData(d);
+                  }}
+                  className="font-mono text-[11px] px-2.5 py-1.5 cursor-pointer"
+                  style={{
+                    backgroundColor: days === d ? "var(--ht-blue)" : "transparent",
+                    color: days === d ? "var(--ht-ivory)" : "var(--text-2)",
+                    fontWeight: days === d ? 600 : 400,
+                  }}
+                >
+                  {d}d
+                </button>
+              ))}
+            </div>
+
+            <Link
+              href="/"
+              target="_blank"
+              className="lg:hidden btn btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-2 no-underline"
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{t.label}</span>
+              Site ↗
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="lg:hidden btn btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-2 cursor-pointer"
+            >
+              Sign out
             </button>
-          );
-        })}
-      </nav>
+          </div>
+        </header>
+
+        <div className="p-5 sm:p-8 max-w-6xl">
+          {notice && (
+            <div
+              role="status"
+              className={`mb-6 border px-4 py-3 font-mono text-xs ${
+                notice.kind === "ok"
+                  ? "border-[#86efac] bg-[#f0fdf4] text-[#166534]"
+                  : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
+              }`}
+            >
+              {notice.text}
+            </div>
+          )}
 
       {/* ==================== TAB 1: OVERVIEW ==================== */}
       {tab === "overview" && (
@@ -779,8 +843,24 @@ export function StudioDashboard({ initialData }: { initialData: DashboardPayload
             </div>
           )}
 
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <input
+              type="search"
+              value={projectSearch}
+              onChange={(e) => setProjectSearch(e.target.value)}
+              placeholder="Search projects by title, category, or stack..."
+              className="flex-1 min-w-[220px] bg-[var(--surface)] border border-line px-3.5 py-2 text-xs text-[var(--text)] focus:border-[var(--ht-blue)] focus:outline-none"
+            />
+          </div>
+
           <div className="grid gap-3">
-            {data.projects.map((p) => (
+            {data.projects
+              .filter((p) =>
+                `${p.title} ${p.category} ${p.technologies.join(" ")}`
+                  .toLowerCase()
+                  .includes(projectSearch.toLowerCase())
+              )
+              .map((p) => (
               <div key={p.slug} className="border border-line bg-[var(--surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -939,7 +1019,22 @@ export function StudioDashboard({ initialData }: { initialData: DashboardPayload
         </div>
       )}
 
-      {/* ==================== TAB 5: WEBSITE CONTENT ==================== */}
+      {/* ==================== TAB 5: REVIEWS & PARTNER BRANDS ==================== */}
+      {tab === "reviews" && (
+        <div className="mt-2">
+          <ReviewsTabPanel
+            reviews={data.reviews}
+            partners={data.partners}
+            projects={data.projects}
+            media={data.media}
+            busy={busy}
+            onRefresh={() => refreshData()}
+            onFlash={flash}
+          />
+        </div>
+      )}
+
+      {/* ==================== TAB 6: WEBSITE CONTENT ==================== */}
       {tab === "content" && (
         <form onSubmit={saveContent} className="mt-6 border border-line bg-[var(--surface)] p-6 space-y-5 max-w-4xl">
           <h2 className="text-lg font-medium" style={{ fontFamily: "var(--font-display)" }}>
@@ -1155,6 +1250,8 @@ export function StudioDashboard({ initialData }: { initialData: DashboardPayload
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

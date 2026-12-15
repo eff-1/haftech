@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
 import "../styles/globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
@@ -11,6 +12,7 @@ import { JsonLd, getOrganizationJsonLd, getWebSiteJsonLd } from "@/components/se
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { getSiteUrl } from "@/lib/seo";
 import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
+import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { getSiteSettingsAsync } from "@/lib/content";
 
 const siteUrl = getSiteUrl();
@@ -99,6 +101,23 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const hdrs = await headers();
+  const isConsole = hdrs.get("x-haftech-console") === "1";
+
+  if (isConsole) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <link rel="preload" href="/fonts/Boska-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        </head>
+        <body suppressHydrationWarning className="bg-[var(--bg)] text-[var(--text)] min-h-screen">
+          <main id="main" className="min-h-screen">{children}</main>
+        </body>
+      </html>
+    );
+  }
+
   const settings = await getSiteSettingsAsync();
   const orgJsonLd = getOrganizationJsonLd(siteUrl, settings);
   const websiteJsonLd = getWebSiteJsonLd(siteUrl);
@@ -143,6 +162,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <SiteFooter />
         </SmoothScroll>
         <SiteTelemetry gaMeasurementId={gaMeasurementId} />
+        <FloatingWhatsApp whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER} />
       </body>
     </html>
   );

@@ -15,10 +15,10 @@ export const revalidate = 60;
 export const metadata: Metadata = buildMetadata({
   title: "Faruq Ariyo O. — Full-Stack Software Engineer & Founder of HafTech",
   description:
-    "Portfolio of Faruq Ariyo O., Founder & CEO of HafTech in Lagos, Nigeria — 5+ years of full-stack TypeScript, React, Next.js, Node.js, PHP, PostgreSQL & cloud engineering.",
+    "Portfolio of Faruq Ariyo O., Founder of HafTech in Lagos, Nigeria — 4+ years of full-stack TypeScript, React, Next.js, Node.js, PHP, PostgreSQL & cloud engineering.",
   path: "/founder",
-  image: "/media/founder-portrait.jpg",
-  imageAlt: "Faruq Ariyo O. — Founder & CEO of HafTech",
+  image: "/brand/founder-portrait.jpg",
+  imageAlt: "Faruq Ariyo O. — Founder of HafTech",
   type: "profile",
 });
 
@@ -48,8 +48,8 @@ export default async function FounderPage() {
             className="border border-line bg-[var(--surface)] relative overflow-hidden shadow-md rounded-xs"
           >
             <Image
-              src="/media/founder-portrait.jpg"
-              alt="Faruq Ariyo O. — Founder & CEO of HafTech"
+              src="/brand/founder-portrait.jpg"
+              alt="Faruq Ariyo O. — Founder of HafTech"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 40vw"
@@ -61,7 +61,7 @@ export default async function FounderPage() {
             <div className="flex justify-between gap-2">
               <span className="label text-[11px]">Role</span>
               <span className="font-medium text-right" style={{ color: "var(--text)" }}>
-                Founder &amp; CEO · HafTech
+                Founder · HafTech
               </span>
             </div>
             <div className="flex justify-between gap-2">
@@ -73,7 +73,7 @@ export default async function FounderPage() {
             <div className="flex justify-between gap-2">
               <span className="label text-[11px]">Experience</span>
               <span className="font-medium text-right" style={{ color: "var(--text)" }}>
-                5+ Years (Full Stack &amp; Systems)
+                4+ Years (Full Stack &amp; Systems)
               </span>
             </div>
             <div className="flex justify-between gap-2">
@@ -116,7 +116,7 @@ export default async function FounderPage() {
           <div className="mt-5 space-y-4 text-sm sm:text-base text-[var(--text)] leading-relaxed">
             <p>
               I am a passionate software engineer with over 5 years of experience specializing in
-              full-stack web development. As the founder and CEO of HafTech, I lead a dynamic team
+              full-stack web development. As the founder of HafTech, I lead a dynamic team
               in creating innovative digital solutions for clients across various industries.
             </p>
             <p className="text-[var(--text-2)]">

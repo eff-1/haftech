@@ -30,6 +30,8 @@ export default async function InternalConsolePage() {
   const initialPayload = {
     projects: store.projects,
     articles: store.articles,
+    reviews: store.reviews,
+    partners: store.partners,
     siteContent: store.siteContent,
     settings: {
       ...store.settings,

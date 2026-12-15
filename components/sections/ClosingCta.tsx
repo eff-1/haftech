@@ -45,7 +45,7 @@ export function ClosingCta() {
       </div>
 
       <div className="wrap section relative z-10">
-        <SectionStrip n="07" name="Contact" />
+        <SectionStrip n="08" name="Contact" />
 
         <div className="mt-6 max-w-3xl">
           <h2

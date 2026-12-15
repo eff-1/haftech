@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Hero } from "@/components/sections/Hero";
 import { buildMetadata } from "@/lib/seo";
+import { readStudioStore } from "@/lib/studio-store";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildMetadata({
   title: "HafTech — Software Development Company in Lagos, Nigeria & Global Studio",
@@ -24,9 +27,12 @@ const ProjectShowcase = dynamic(() => import("@/components/showcase/ProjectShowc
 const Visualization = dynamic(() => import("@/components/sections/Visualization").then((m) => m.Visualization));
 const Methodology = dynamic(() => import("@/components/sections/Methodology").then((m) => m.Methodology));
 const FounderIntro = dynamic(() => import("@/components/sections/FounderIntro").then((m) => m.FounderIntro));
+const TrustedReviews = dynamic(() => import("@/components/sections/TrustedReviews").then((m) => m.TrustedReviews));
 const ClosingCta = dynamic(() => import("@/components/sections/ClosingCta").then((m) => m.ClosingCta));
 
-export default function Home() {
+export default async function Home() {
+  const store = await readStudioStore();
+
   return (
     <>
       <Hero />
@@ -36,6 +42,7 @@ export default function Home() {
       <Visualization />
       <Methodology />
       <FounderIntro />
+      <TrustedReviews reviews={store.reviews} partners={store.partners} />
       <ClosingCta />
     </>
   );

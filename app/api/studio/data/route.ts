@@ -25,6 +25,8 @@ export async function GET(request: Request) {
   return NextResponse.json({
     projects: store.projects,
     articles: store.articles,
+    reviews: store.reviews,
+    partners: store.partners,
     siteContent: store.siteContent,
     settings: {
       ...store.settings,

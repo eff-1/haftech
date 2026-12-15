@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 interface ClosingBriefProps {
   directEmail?: string;
@@ -116,6 +117,14 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
     <div className="relative z-10 mt-8">
       {!isOpen ? (
         <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+          <Link
+            href="/contact"
+            className="btn inline-flex items-center justify-center px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer shadow-xs hover:shadow-sm"
+            style={{ minHeight: 48, textDecoration: "none" }}
+          >
+            Classic form →
+          </Link>
+
           <button
             type="button"
             onClick={() => {
@@ -123,11 +132,11 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
               setStatus("idle");
               setIsOpen(true);
             }}
-            className="btn inline-flex items-center justify-center gap-2.5 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer shadow-xs hover:shadow-sm"
+            className="btn btn-secondary inline-flex items-center justify-center gap-2.5 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
             style={{ minHeight: 48 }}
           >
             <span
-              className="w-2 h-2 rounded-full bg-[var(--ht-ivory)]"
+              className="w-2 h-2 rounded-full bg-[var(--ht-blue)]"
               aria-hidden="true"
             />
             <span>Book a Call</span>
@@ -141,30 +150,26 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
               setStatus("idle");
               setIsOpen(true);
             }}
-            className="btn btn-secondary inline-flex items-center justify-center px-5 py-3.5 font-mono text-xs uppercase tracking-wider cursor-pointer"
+            className="inline-flex items-center justify-center px-3 py-3 font-mono text-xs uppercase tracking-wider underline underline-offset-4 text-[var(--ht-blue)] hover:text-[var(--text)] cursor-pointer"
             style={{ minHeight: 48 }}
           >
-            Start guided brief
+            Guided brief
           </button>
 
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center px-3 py-3 font-mono text-xs uppercase tracking-wider underline underline-offset-4 text-[var(--ht-blue)] hover:text-[var(--text)]"
-            style={{ minHeight: 48, textDecoration: "none" }}
-          >
-            Classic form →
-          </Link>
-
           {whatsappHref && (
-            <a
+            <motion.a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-3 py-3 font-mono text-xs uppercase tracking-wider underline underline-offset-4 text-[var(--ht-blue)] hover:text-[var(--text)]"
+              initial={{ opacity: 0, scale: 0.78, y: 12 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ type: "spring", stiffness: 320, damping: 18 }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider border border-[#25D366]/40 bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366]/20 transition-colors"
               style={{ minHeight: 48 }}
             >
-              WhatsApp ↗
-            </a>
+              <span>Send a text ↗</span>
+            </motion.a>
           )}
 
           {directEmail && !whatsappHref && (

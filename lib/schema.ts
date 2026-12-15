@@ -168,4 +168,31 @@ export const CmsSettings = z.object({
 });
 export type CmsSettings = z.infer<typeof CmsSettings>;
 
+export const ClientReview = z.object({
+  id: z.string(),
+  clientName: z.string(),
+  role: z.string(),
+  company: z.string(),
+  location: z.string(),
+  language: z.enum(["en", "de"]).default("en"),
+  quote: z.string(),
+  translatedQuote: z.string().optional(),
+  avatarUrl: z.string().optional(),
+  projectSlug: z.string().optional(),
+  verified: z.boolean().default(true),
+  published: z.boolean().default(true),
+});
+export type ClientReview = z.infer<typeof ClientReview>;
+
+export const PartnerBrand = z.object({
+  id: z.string(),
+  name: z.string(),
+  logoUrl: z.string(),
+  sector: z.string(),
+  href: z.string().optional(),
+  visible: z.boolean().default(true),
+});
+export type PartnerBrand = z.infer<typeof PartnerBrand>;
+
+
 
