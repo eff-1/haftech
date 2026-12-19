@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
+import { HERO_STEPS } from "@/components/sections/HeroStoryData";
+import { preloadAllHeroKeyframes } from "@/components/sections/ScrollFrameCanvas";
 
 // In-memory flag: plays on fresh visits / reloads / new tabs,
 // while skipping on internal Next.js client-side route transitions.
@@ -92,6 +94,7 @@ export function StudioPreloader() {
     hasCompletedIntro ? "done" : "active"
   );
   const [progress, setProgress] = useState(0);
+  const [slowNotice, setSlowNotice] = useState(false);
   const [welcome, setWelcome] = useState<PersonalizedWelcome>({
     headline: "Welcome.",
     accent: "Preparing the studio.",
@@ -112,35 +115,89 @@ export function StudioPreloader() {
     let cancelled = false;
     let exited = false;
     const startTime = performance.now();
-    const minDuration = 850; // Crisp, snappy welcome
-    const maxDuration = 1650; // Hard fail-safe cap — never feels sluggish
+    const minDuration = 900;
+    const maxDuration = 12000; // Fail-safe cap for broken/offline networks
 
-    // Verify ONLY critical above-the-fold assets (fonts + logo + hero frame 0 = ~28 KB)
-    // Never block on window.load so background images never stall first visit!
     const fontsReady = document.fonts
       ? document.fonts.ready.catch(() => undefined)
       : Promise.resolve();
 
-    const criticalImages = ["/brand/haftech-logo.webp", "/media/hero-frames/frame_000.webp"].map(
+    const imageUrls = [
+      "/brand/haftech-logo.webp",
+      ...HERO_STEPS.map((s) => s.posterSrc),
+    ];
+
+    let realLoaded = 0;
+    // 5 critical images + 40 hero keyframes + 4 hero videos = 49 assets
+    const totalAssets = imageUrls.length + 40 + HERO_STEPS.length;
+    let realRatio = 0;
+    const bumpLoaded = (count = 1) => {
+      realLoaded += count;
+      realRatio = Math.min(1, realLoaded / totalAssets);
+    };
+
+    const imagePromises = imageUrls.map(
       (src) =>
         new Promise<void>((resolve) => {
           const img = new window.Image();
           img.onload = () => {
+            bumpLoaded(1);
             if (typeof img.decode === "function") {
               img.decode().then(() => resolve()).catch(() => resolve());
             } else {
               resolve();
             }
           };
-          img.onerror = () => resolve();
+          img.onerror = () => {
+            bumpLoaded(1);
+            resolve();
+          };
           img.src = src;
         })
     );
 
-    let pageReady = false;
-    Promise.all([fontsReady, ...criticalImages]).then(() => {
-      pageReady = true;
+    let lastKeyframeCount = 0;
+    const keyframesPromise = preloadAllHeroKeyframes((loaded) => {
+      const delta = loaded - lastKeyframeCount;
+      if (delta > 0) {
+        lastKeyframeCount = loaded;
+        bumpLoaded(delta);
+      }
     });
+
+    const videoPromises = HERO_STEPS.map(
+      (step) =>
+        new Promise<void>((resolve) => {
+          const video = document.createElement("video");
+          video.preload = "auto";
+          video.muted = true;
+          video.playsInline = true;
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            bumpLoaded(1);
+            resolve();
+          };
+          video.oncanplaythrough = finish;
+          video.onloadeddata = finish;
+          video.onerror = finish;
+          video.src = step.videoSrc;
+          video.load();
+          window.setTimeout(finish, 8000);
+        })
+    );
+
+    let pageReady = false;
+    Promise.all([fontsReady, keyframesPromise, ...imagePromises, ...videoPromises]).then(
+      () => {
+        pageReady = true;
+      }
+    );
+
+    const slowTimer = window.setTimeout(() => {
+      if (!cancelled && !exited) setSlowNotice(true);
+    }, 3200);
 
     const triggerExit = () => {
       if (exited || cancelled) return;
@@ -169,10 +226,12 @@ export function StudioPreloader() {
       }
 
       const elapsed = nowTs - startTime;
-      const ratio = Math.min(1, elapsed / minDuration);
-      const eased = 1 - Math.pow(1 - ratio, 2.5);
-      const cap = pageReady ? 100 : 94;
-      setProgress(Math.min(cap, Math.round(eased * 100)));
+      const minRatio = Math.min(1, elapsed / minDuration);
+      const targetProgress = pageReady
+        ? Math.round(minRatio * 100)
+        : Math.min(96, Math.round((realRatio * 0.88 + minRatio * 0.08) * 100));
+
+      setProgress((prev) => Math.max(prev, targetProgress));
 
       if ((elapsed >= minDuration && pageReady) || elapsed >= maxDuration) {
         triggerExit();
@@ -190,6 +249,7 @@ export function StudioPreloader() {
       document.body.style.overflow = prevOverflow;
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(hardCap);
+      window.clearTimeout(slowTimer);
     };
   }, [reducedMotion]);
 
@@ -268,7 +328,11 @@ export function StudioPreloader() {
       {/* Bottom Editorial Counter */}
       <div className="wrap relative z-10 w-full pb-7 sm:pb-9 flex items-end justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-2)]">
-          {progress >= 100 ? "Ready" : "Loading experience"}
+          {progress >= 100
+            ? "Ready"
+            : slowNotice
+              ? "Buffering hero media (slow connection)…"
+              : "Loading hero media & frames"}
         </span>
 
         <span

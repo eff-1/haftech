@@ -23,10 +23,21 @@ if (KEYFRAME_INDICES[KEYFRAME_INDICES.length - 1] !== HERO_FRAME_COUNT - 1) {
 const globalImages: (HTMLImageElement | null)[] = new Array(HERO_FRAME_COUNT).fill(null);
 const globalLoaded: boolean[] = new Array(HERO_FRAME_COUNT).fill(false);
 let loaderStarted = false;
+let preloadPromise: Promise<void> | null = null;
 
-function startProgressiveFrameLoader(onAnyFrameLoaded?: () => void) {
-  if (loaderStarted || typeof window === "undefined") return;
+/**
+ * Eagerly preloads all 40 hero keyframes into memory so scroll-scrubbing
+ * never stalls or conflicts on slower connections.
+ */
+export function preloadAllHeroKeyframes(
+  onProgress?: (loaded: number, total: number) => void
+): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (preloadPromise) return preloadPromise;
+
   loaderStarted = true;
+  const total = KEYFRAME_INDICES.length;
+  let doneCount = 0;
 
   // Priority queue: frame 0 first, then the 4 story anchors, then remaining stride-3 keyframes
   const order: number[] = [];
@@ -37,38 +48,54 @@ function startProgressiveFrameLoader(onAnyFrameLoaded?: () => void) {
       order.push(idx);
     }
   };
-
   push(0);
   [30, 60, 90, 119].forEach(push);
-  for (let i = 0; i < KEYFRAME_INDICES.length; i += 2) push(KEYFRAME_INDICES[i]);
   for (let i = 0; i < KEYFRAME_INDICES.length; i++) push(KEYFRAME_INDICES[i]);
 
-  let cursor = 0;
-  // Gentle concurrency = 2 so hero frames NEVER saturate browser connections or starve other page images
-  const CONCURRENCY = 2;
+  preloadPromise = new Promise<void>((resolve) => {
+    let cursor = 0;
+    const CONCURRENCY = 4;
 
-  const pump = () => {
-    if (cursor >= order.length) return;
-    const idx = order[cursor++];
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      globalImages[idx] = img;
-      globalLoaded[idx] = true;
-      if (onAnyFrameLoaded) onAnyFrameLoaded();
-      pump();
+    const markDone = () => {
+      doneCount++;
+      if (onProgress) onProgress(doneCount, total);
+      if (doneCount >= total) resolve();
     };
-    img.onerror = () => {
-      pump();
-    };
-    img.src = frameUrl(idx);
-  };
 
-  // Load frame 0 immediately, then yield 250ms before starting background keyframe stream
-  pump();
-  window.setTimeout(() => {
+    const pump = () => {
+      if (cursor >= order.length) return;
+      const idx = order[cursor++];
+      if (globalLoaded[idx] && globalImages[idx]) {
+        markDone();
+        pump();
+        return;
+      }
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        globalImages[idx] = img;
+        globalLoaded[idx] = true;
+        markDone();
+        pump();
+      };
+      img.onerror = () => {
+        markDone();
+        pump();
+      };
+      img.src = frameUrl(idx);
+    };
+
     for (let k = 0; k < CONCURRENCY; k++) pump();
-  }, 250);
+  });
+
+  return preloadPromise;
+}
+
+function startProgressiveFrameLoader(onAnyFrameLoaded?: () => void) {
+  if (loaderStarted || typeof window === "undefined") return;
+  preloadAllHeroKeyframes(() => {
+    if (onAnyFrameLoaded) onAnyFrameLoaded();
+  });
 }
 
 function findNearestLoaded(target: number): HTMLImageElement | null {

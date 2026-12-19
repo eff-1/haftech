@@ -75,7 +75,9 @@ export function SiteNav() {
                 className="flex items-center"
                 style={{ gap: "var(--s-5)", listStyle: "none", margin: 0, padding: 0 }}
               >
-                {nav.map((n) => (
+                {nav
+                  .filter((n) => n.href !== "/contact")
+                  .map((n) => (
                   <li key={n.href}>
                     <Link
                       href={n.href}

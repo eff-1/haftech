@@ -54,9 +54,10 @@ export default function ContactPage() {
                 href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348128653553").replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hi HafTech, I'd like to discuss a software project with your team.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[var(--ht-blue)] text-[var(--ht-ivory)] pl-5 pr-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-[#25374d] transition-colors"
+                className="inline-flex items-center gap-2 bg-[var(--ht-blue)] pl-7 pr-8 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-[#25374d] transition-colors no-underline shadow-sm"
                 style={{
-                  clipPath: "polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%, 8% 50%)",
+                  color: "#f7f5f0",
+                  clipPath: "polygon(0% 0%, 92% 0%, 100% 50%, 92% 100%, 0% 100%, 6% 50%)",
                 }}
               >
                 Send a text on WhatsApp ↗

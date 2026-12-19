@@ -115,7 +115,7 @@ export default async function FounderPage() {
 
           <div className="mt-5 space-y-4 text-sm sm:text-base text-[var(--text)] leading-relaxed">
             <p>
-              I am a passionate software engineer with over 5 years of experience specializing in
+              I am a passionate software engineer with over 4 years of experience specializing in
               full-stack web development. As the founder of HafTech, I lead a dynamic team
               in creating innovative digital solutions for clients across various industries.
             </p>
@@ -167,8 +167,8 @@ export default async function FounderPage() {
           {/* Action Links + Socials */}
           <div className="mt-8 flex flex-wrap gap-3 items-center">
             <a
-              href="/resume/Faruq-Ariyo-CV.pdf"
-              download="Faruq-Ariyo-CV.pdf"
+              href="/resume/Faruq_Oladura_Resume.pdf"
+              download="Faruq_Oladura_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="btn text-xs font-mono uppercase tracking-wider inline-flex items-center gap-2"

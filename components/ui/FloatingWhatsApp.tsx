@@ -37,8 +37,8 @@ export function FloatingWhatsApp({
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
       const target =
+        document.getElementById("wa-dock-target") ||
         document.getElementById("closing-contact") ||
-        document.getElementById("contact") ||
         document.getElementById("founder-contact");
 
       if (!target) {
@@ -47,10 +47,8 @@ export function FloatingWhatsApp({
       }
 
       const rect = target.getBoundingClientRect();
-      // Start scrubbing smoothly 420px before the contact section enters the bottom of the viewport,
-      // and finish docking once the contact section is comfortably in view.
-      const startDist = vh + 420;
-      const endDist = vh * 0.62;
+      const startDist = vh + 360;
+      const endDist = vh * 0.85;
       const raw = (startDist - rect.top) / Math.max(1, startDist - endDist);
       const progress = Math.max(0, Math.min(1, raw));
 
@@ -89,7 +87,7 @@ export function FloatingWhatsApp({
         opacity: 0.82 + p * 0.18,
       }}
       whileHover={{ opacity: 1, scale: 1.04 }}
-      className="fixed bottom-5 right-5 z-50 cursor-grab active:cursor-grabbing will-change-transform"
+      className="fixed bottom-5 left-4 sm:left-auto sm:right-6 z-50 cursor-grab active:cursor-grabbing will-change-transform"
     >
       <a
         href={href}

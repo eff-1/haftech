@@ -43,8 +43,8 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
   const [docked, setDocked] = useState(
     () =>
       typeof document !== "undefined" &&
+      !document.getElementById("wa-dock-target") &&
       !document.getElementById("closing-contact") &&
-      !document.getElementById("contact") &&
       !document.getElementById("founder-contact")
   );
 
@@ -52,13 +52,13 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
     const updateDocked = () => {
       const vh = window.innerHeight || 800;
       const target =
+        document.getElementById("wa-dock-target") ||
         document.getElementById("closing-contact") ||
-        document.getElementById("contact") ||
         document.getElementById("founder-contact");
       if (!target) return;
       const rect = target.getBoundingClientRect();
-      const startDist = vh + 420;
-      const endDist = vh * 0.62;
+      const startDist = vh + 360;
+      const endDist = vh * 0.85;
       const raw = (startDist - rect.top) / Math.max(1, startDist - endDist);
       setDocked(raw >= 0.99);
     };
@@ -148,7 +148,7 @@ export function ClosingBrief({ directEmail, whatsappNumber }: ClosingBriefProps)
   return (
     <div className="relative z-10 mt-8">
       {!isOpen ? (
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div id="wa-dock-target" className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <Link
             href="/contact"
             className="btn inline-flex items-center justify-center px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider cursor-pointer shadow-xs hover:shadow-sm"
