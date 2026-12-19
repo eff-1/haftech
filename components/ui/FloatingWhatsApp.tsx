@@ -87,7 +87,7 @@ export function FloatingWhatsApp({
         opacity: 0.82 + p * 0.18,
       }}
       whileHover={{ opacity: 1, scale: 1.04 }}
-      className="fixed bottom-5 left-4 sm:left-auto sm:right-6 z-50 cursor-grab active:cursor-grabbing will-change-transform"
+      className="fixed bottom-20 sm:bottom-5 right-4 sm:right-6 z-50 cursor-grab active:cursor-grabbing will-change-transform"
     >
       <a
         href={href}

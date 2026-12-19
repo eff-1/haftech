@@ -331,8 +331,12 @@ export function StudioPreloader() {
           {progress >= 100
             ? "Ready"
             : slowNotice
-              ? "Buffering hero media (slow connection)…"
-              : "Loading hero media & frames"}
+              ? "Still connecting… almost ready"
+              : progress >= 85
+                ? "Almost there…"
+                : progress >= 40
+                  ? "Completing…"
+                  : "Loading…"}
         </span>
 
         <span
