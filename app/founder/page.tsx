@@ -156,7 +156,7 @@ export default async function FounderPage() {
                 className="text-2xl sm:text-3xl font-semibold text-[var(--ht-blue)]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                5+
+                4+
               </p>
               <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-2)] mt-1">
                 Years Experience

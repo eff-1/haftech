@@ -144,7 +144,7 @@ export default async function WorkPage() {
                 <span className="label text-xs text-[var(--ht-blue)]">And More Builds</span>
                 <p className="mt-1.5 text-sm text-[var(--text-2)] max-w-xl">
                   This index highlights verified client deliveries — we have shipped additional internal tools,
-                  automation pipelines, and domain web apps across 5+ years of practice.
+                  automation pipelines, and domain web apps across 4+ years of practice.
                 </p>
               </div>
               <Link href="/contact" className="btn btn-secondary text-xs font-mono uppercase tracking-wider shrink-0" style={{ textDecoration: "none" }}>

@@ -131,9 +131,9 @@ export default async function WorkDetailPage({
       </div>
 
       {/* 2-column specifications */}
-      <div className="grid gap-12 lg:grid-cols-12 items-start mt-12">
+      <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 items-start mt-10 sm:mt-12 w-full">
         {/* Left: Metadata sidebar */}
-        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-r border-line lg:pr-8">
+        <aside className="w-full lg:col-span-4 border-t lg:border-t-0 lg:border-r border-line pt-6 lg:pt-0 lg:pr-8">
           <h2 className="label text-xs mb-4">Project Parameters</h2>
           <dl className="grid gap-4 text-sm" style={{ margin: 0 }}>
             <div>
