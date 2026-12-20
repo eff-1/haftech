@@ -115,8 +115,8 @@ export function StudioPreloader() {
     let cancelled = false;
     let exited = false;
     const startTime = performance.now();
-    const minDuration = 900;
-    const maxDuration = 12000; // Fail-safe cap for broken/offline networks
+    const minDuration = 700;
+    const maxDuration = 2800; // Fast fail-safe cap so visitors are never stuck waiting
 
     const fontsReady = document.fonts
       ? document.fonts.ready.catch(() => undefined)
@@ -128,8 +128,8 @@ export function StudioPreloader() {
     ];
 
     let realLoaded = 0;
-    // 5 critical images + 40 hero keyframes + 4 hero videos = 49 assets
-    const totalAssets = imageUrls.length + 40 + HERO_STEPS.length;
+    // 5 critical images + 40 hero keyframes = 45 assets
+    const totalAssets = imageUrls.length + 40;
     let realRatio = 0;
     const bumpLoaded = (count = 1) => {
       realLoaded += count;
@@ -165,39 +165,14 @@ export function StudioPreloader() {
       }
     });
 
-    const videoPromises = HERO_STEPS.map(
-      (step) =>
-        new Promise<void>((resolve) => {
-          const video = document.createElement("video");
-          video.preload = "auto";
-          video.muted = true;
-          video.playsInline = true;
-          let settled = false;
-          const finish = () => {
-            if (settled) return;
-            settled = true;
-            bumpLoaded(1);
-            resolve();
-          };
-          video.oncanplaythrough = finish;
-          video.onloadeddata = finish;
-          video.onerror = finish;
-          video.src = step.videoSrc;
-          video.load();
-          window.setTimeout(finish, 8000);
-        })
-    );
-
     let pageReady = false;
-    Promise.all([fontsReady, keyframesPromise, ...imagePromises, ...videoPromises]).then(
-      () => {
-        pageReady = true;
-      }
-    );
+    Promise.all([fontsReady, keyframesPromise, ...imagePromises]).then(() => {
+      pageReady = true;
+    });
 
     const slowTimer = window.setTimeout(() => {
       if (!cancelled && !exited) setSlowNotice(true);
-    }, 3200);
+    }, 2000);
 
     const triggerExit = () => {
       if (exited || cancelled) return;
@@ -211,12 +186,13 @@ export function StudioPreloader() {
         setPhase("exiting");
         window.setTimeout(() => {
           if (!cancelled) setPhase("done");
-        }, 560);
-      }, 140);
+        }, 420);
+      }, 100);
     };
 
     let welcomeSet = false;
     let rafId = 0;
+    let currentDisplay = 0;
     const tick = (nowTs: number) => {
       if (cancelled || exited) return;
 
@@ -226,14 +202,21 @@ export function StudioPreloader() {
       }
 
       const elapsed = nowTs - startTime;
-      const minRatio = Math.min(1, elapsed / minDuration);
-      const targetProgress = pageReady
-        ? Math.round(minRatio * 100)
-        : Math.min(96, Math.round((realRatio * 0.88 + minRatio * 0.08) * 100));
+      const timeRatio = Math.min(1, elapsed / minDuration);
+      const easedTime = 1 - Math.pow(1 - timeRatio, 1.8);
 
-      setProgress((prev) => Math.max(prev, targetProgress));
+      // Steady, even progression: blends real asset progress with smooth time pacing
+      const rawTarget = pageReady
+        ? Math.max(easedTime * 100, realRatio * 100)
+        : Math.min(92, realRatio * 70 + easedTime * 25);
 
-      if ((elapsed >= minDuration && pageReady) || elapsed >= maxDuration) {
+      // Smoothly step currentDisplay toward target without sudden 40 -> 100 jumps
+      const step = pageReady ? 4.5 : 2.2;
+      currentDisplay = Math.min(100, Math.max(currentDisplay, Math.min(rawTarget, currentDisplay + step)));
+      const rounded = Math.round(currentDisplay);
+      setProgress(rounded);
+
+      if ((rounded >= 100 && elapsed >= minDuration && pageReady) || elapsed >= maxDuration) {
         triggerExit();
         return;
       }

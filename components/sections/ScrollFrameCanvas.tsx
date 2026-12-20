@@ -54,7 +54,7 @@ export function preloadAllHeroKeyframes(
 
   preloadPromise = new Promise<void>((resolve) => {
     let cursor = 0;
-    const CONCURRENCY = 4;
+    const CONCURRENCY = 6;
 
     const markDone = () => {
       doneCount++;
