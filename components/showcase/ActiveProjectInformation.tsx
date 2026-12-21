@@ -114,29 +114,16 @@ export function ActiveProjectInformation({ project }: ActiveProjectInformationPr
               <Link
                 href={project.href}
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider border-b border-[var(--text)]/45 pb-0.5 hover:border-[var(--text)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
-                style={{ color: "var(--text)", minHeight: 34 }}
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider border-b pb-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
+                style={{
+                  color: project.accent,
+                  borderColor: `${project.accent}70`,
+                  minHeight: 34,
+                }}
               >
                 <span>Explore Case</span>
                 <span aria-hidden="true">↗</span>
               </Link>
-            )}
-
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider border-b pb-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ht-blue)]"
-                style={{
-                  color: project.accent,
-                  borderColor: `${project.accent}60`,
-                  minHeight: 34,
-                }}
-              >
-                <span>Visit {project.domainLabel}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
             )}
           </div>
         </motion.div>

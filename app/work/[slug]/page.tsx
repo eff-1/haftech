@@ -205,9 +205,9 @@ export default async function WorkDetailPage({
           )}
 
           {project.caseStudy && (
-            <section className="border border-line bg-surface p-6">
+            <section className="border border-line bg-surface p-5 sm:p-6 overflow-hidden">
               <h2 className="label text-xs mb-3 text-[var(--ht-blue)]">Architecture & Impact Breakdown</h2>
-              <div className="text-sm text-[var(--text-2)] leading-relaxed whitespace-pre-line">
+              <div className="text-sm text-[var(--text-2)] leading-relaxed whitespace-pre-line break-words">
                 {project.caseStudy}
               </div>
             </section>

@@ -39,7 +39,9 @@ export default async function Home() {
       <Philosophy />
       <Capabilities />
       <ProjectShowcase />
-      <Visualization />
+      <div className="hidden lg:block">
+        <Visualization />
+      </div>
       <Methodology />
       <FounderIntro />
       <TrustedReviews reviews={store.reviews} partners={store.partners} />
