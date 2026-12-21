@@ -400,12 +400,12 @@ export function Philosophy() {
                   reducedMotion
                     ? undefined
                     : {
-                        opacity: showDiagram ? 0 : 1,
-                        transform: showDiagram ? "translateY(-20px)" : "translateY(0)",
-                        transition:
-                          "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
-                        pointerEvents: showDiagram ? "none" : "auto",
-                      }
+                      opacity: showDiagram ? 0 : 1,
+                      transform: showDiagram ? "translateY(-20px)" : "translateY(0)",
+                      transition:
+                        "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      pointerEvents: showDiagram ? "none" : "auto",
+                    }
                 }
                 aria-hidden={!reducedMotion && showDiagram}
               >
@@ -435,14 +435,14 @@ export function Philosophy() {
                   reducedMotion
                     ? undefined
                     : {
-                        opacity: showDiagram ? 1 : 0,
-                        transform: showDiagram
-                          ? "scale(1) translateY(0)"
-                          : "scale(0.96) translateY(18px)",
-                        transition:
-                          "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
-                        pointerEvents: showDiagram ? "auto" : "none",
-                      }
+                      opacity: showDiagram ? 1 : 0,
+                      transform: showDiagram
+                        ? "scale(1) translateY(0)"
+                        : "scale(0.96) translateY(18px)",
+                      transition:
+                        "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      pointerEvents: showDiagram ? "auto" : "none",
+                    }
                 }
                 aria-hidden={!reducedMotion && !showDiagram}
               >

@@ -131,9 +131,9 @@ export default async function WorkDetailPage({
       </div>
 
       {/* 2-column specifications */}
-      <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 items-start mt-10 sm:mt-12 w-full">
+      <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 items-start mt-10 sm:mt-12 w-full min-w-0">
         {/* Left: Metadata sidebar */}
-        <aside className="w-full lg:col-span-4 border-t lg:border-t-0 lg:border-r border-line pt-6 lg:pt-0 lg:pr-8">
+        <aside className="w-full min-w-0 lg:col-span-4 border-t lg:border-t-0 lg:border-r border-line pt-6 lg:pt-0 lg:pr-8">
           <h2 className="label text-xs mb-4">Project Parameters</h2>
           <dl className="grid gap-4 text-sm" style={{ margin: 0 }}>
             <div>
@@ -175,7 +175,7 @@ export default async function WorkDetailPage({
         </aside>
 
         {/* Right: Technical Narrative */}
-        <div className="lg:col-span-8 space-y-8">
+        <div className="w-full min-w-0 lg:col-span-8 space-y-8">
           <section>
             <h2 className="label text-xs mb-2">Scope &amp; Context</h2>
             <p className="text-[var(--text)] leading-relaxed">
