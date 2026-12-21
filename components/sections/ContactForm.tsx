@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { ThemedDatePicker, ThemedSelect } from "@/components/ui/ThemedInputs";
 
 const SESSION_FORMATS = [
   "15-min Discovery Call",
@@ -227,16 +228,12 @@ export function ContactForm() {
                 >
                   Session Format
                 </label>
-                <select
+                <ThemedSelect
                   id="sessionFormat"
                   value={callData.sessionFormat}
-                  onChange={(e) => setCallData((prev) => ({ ...prev, sessionFormat: e.target.value }))}
-                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-                >
-                  {SESSION_FORMATS.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                  options={SESSION_FORMATS}
+                  onChange={(val) => setCallData((prev) => ({ ...prev, sessionFormat: val }))}
+                />
               </div>
               <div>
                 <label
@@ -246,13 +243,11 @@ export function ContactForm() {
                 >
                   Preferred Date
                 </label>
-                <input
-                  type="date"
+                <ThemedDatePicker
                   id="sessionDate"
                   min={getNextWeekdayDate()}
                   value={callData.date}
-                  onChange={(e) => setCallData((prev) => ({ ...prev, date: e.target.value }))}
-                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                  onChange={(val) => setCallData((prev) => ({ ...prev, date: val }))}
                 />
               </div>
               <div>
@@ -263,16 +258,12 @@ export function ContactForm() {
                 >
                   Time Window
                 </label>
-                <select
+                <ThemedSelect
                   id="sessionSlot"
                   value={callData.slot}
-                  onChange={(e) => setCallData((prev) => ({ ...prev, slot: e.target.value }))}
-                  className="w-full bg-[var(--surface)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-                >
-                  {SESSION_SLOTS.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                  options={SESSION_SLOTS}
+                  onChange={(val) => setCallData((prev) => ({ ...prev, slot: val }))}
+                />
               </div>
             </div>
           ) : (
@@ -285,19 +276,18 @@ export function ContactForm() {
                 >
                   Project Focus
                 </label>
-                <select
+                <ThemedSelect
                   id="projectType"
-                  name="projectType"
                   value={formData.projectType}
-                  onChange={handleChange}
-                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-                >
-                  <option value="Custom software / Web application">Custom software / Web app</option>
-                  <option value="Backend & API engineering">Backend & API engineering</option>
-                  <option value="Business workflow automation">Business automation</option>
-                  <option value="System architecture review">Architecture consultation</option>
-                  <option value="Other engagement">Other / Exploratory</option>
-                </select>
+                  options={[
+                    "Custom software / Web application",
+                    "Backend & API engineering",
+                    "Business workflow automation",
+                    "System architecture review",
+                    "Other engagement",
+                  ]}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, projectType: val }))}
+                />
               </div>
 
               <div>

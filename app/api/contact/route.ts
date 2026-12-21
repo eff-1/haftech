@@ -90,8 +90,13 @@ export async function POST(request: Request) {
       }
     }
 
-    const recipient = process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com";
-    const sender = process.env.CONTACT_FROM_EMAIL || "no-reply@haftech.site";
+    const rawRecipients =
+      process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com,ariyofaruq1@gmail.com";
+    const recipients = rawRecipients
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean);
+    const sender = process.env.CONTACT_FROM_EMAIL || "HafTech Studio <onboarding@resend.dev>";
     const apiKey = process.env.EMAIL_API_KEY;
 
     if (apiKey) {
@@ -105,7 +110,7 @@ export async function POST(request: Request) {
           },
           body: JSON.stringify({
             from: sender,
-            to: recipient,
+            to: recipients,
             reply_to: data.email,
             subject: `[HafTech Enquiry] from ${data.name}`,
             text: `
@@ -124,14 +129,28 @@ ${data.message}
         if (!resendRes.ok) {
           const errText = await resendRes.text();
           console.error("[Resend Error]", errText);
+          return NextResponse.json(
+            {
+              error:
+                "Email delivery failed. Please contact haftechhq@gmail.com or WhatsApp directly.",
+            },
+            { status: 502 }
+          );
         }
       } catch (err) {
         console.error("[Email Dispatch Exception]", err);
+        return NextResponse.json(
+          {
+            error:
+              "Email service unreachable. Please contact haftechhq@gmail.com or WhatsApp directly.",
+          },
+          { status: 502 }
+        );
       }
     } else {
       // Development or unconfigured mail provider: log submission cleanly
-      console.log("[Contact Submission Received]", {
-        to: recipient,
+      console.log("[Contact Submission Received - NO EMAIL_API_KEY]", {
+        to: recipients,
         sender: data.email,
         name: data.name,
         type: data.projectType,
