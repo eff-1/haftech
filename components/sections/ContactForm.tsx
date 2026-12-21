@@ -40,18 +40,46 @@ export function ContactForm() {
 
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    message?: string;
+  }>({});
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (name === "name" || name === "email" || name === "message") {
+      setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("loading");
     setErrorMessage("");
+
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
+    if (formData.name.trim().length < 2) {
+      nextErrors.name = "Please enter your name (at least 2 characters).";
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      nextErrors.email = "Please enter a valid email address (e.g. name@company.com).";
+    }
+    if (mode === "enquiry" && formData.message.trim().length < 10) {
+      nextErrors.message = "Please describe your project (at least 10 characters).";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setStatus("error");
+      setErrorMessage("Please fix the highlighted fields below.");
+      return;
+    }
+
+    setFieldErrors({});
+    setStatus("loading");
 
     const payload =
       mode === "call"
@@ -193,8 +221,13 @@ export function ContactForm() {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="e.g. Alex Morgan"
-                className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                className={`w-full bg-[var(--bg)] border px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] ${
+                  fieldErrors.name ? "border-red-500" : "border-[var(--ht-border-strong)]"
+                }`}
               />
+              {fieldErrors.name && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
+              )}
             </div>
 
             <div>
@@ -213,8 +246,13 @@ export function ContactForm() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="alex@company.com"
-                className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                className={`w-full bg-[var(--bg)] border px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] ${
+                  fieldErrors.email ? "border-red-500" : "border-[var(--ht-border-strong)]"
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+              )}
             </div>
           </div>
 
@@ -353,8 +391,13 @@ export function ContactForm() {
                   ? "What would you like to cover on the call? Outline goals, stack, or questions."
                   : "What are you building? Outline your current constraints, existing stack, and primary objectives."
               }
-              className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] p-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] leading-relaxed"
+              className={`w-full bg-[var(--bg)] border p-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] leading-relaxed ${
+                fieldErrors.message ? "border-red-500" : "border-[var(--ht-border-strong)]"
+              }`}
             />
+            {fieldErrors.message && (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.message}</p>
+            )}
           </div>
 
           {status === "error" && (
