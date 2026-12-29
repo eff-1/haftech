@@ -305,11 +305,11 @@ export function ContactForm() {
               </div>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-3">
+            <div className="space-y-5">
               <div>
                 <label
                   htmlFor="projectType"
-                  className="label text-xs block mb-1"
+                  className="label text-xs block mb-1.5"
                   style={{ color: "var(--text)" }}
                 >
                   Project Focus
@@ -328,42 +328,44 @@ export function ContactForm() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="budget"
-                  className="label text-xs block mb-1"
-                  style={{ color: "var(--text)" }}
-                >
-                  Target Budget (Optional)
-                </label>
-                <input
-                  type="text"
-                  id="budget"
-                  name="budget"
-                  value={formData.budget}
-                  onChange={handleChange}
-                  placeholder="e.g. $5k - $15k"
-                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-                />
-              </div>
+              <div className="grid gap-5 sm:grid-cols-2 items-end">
+                <div>
+                  <label
+                    htmlFor="budget"
+                    className="label text-xs block mb-1.5 whitespace-nowrap"
+                    style={{ color: "var(--text)" }}
+                  >
+                    Budget <span className="text-[var(--text-2)] font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="budget"
+                    name="budget"
+                    value={formData.budget}
+                    onChange={handleChange}
+                    placeholder="e.g. $5k - $15k"
+                    className="w-full h-11 bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
 
-              <div>
-                <label
-                  htmlFor="timeline"
-                  className="label text-xs block mb-1"
-                  style={{ color: "var(--text)" }}
-                >
-                  Target Timeline (Optional)
-                </label>
-                <input
-                  type="text"
-                  id="timeline"
-                  name="timeline"
-                  value={formData.timeline}
-                  onChange={handleChange}
-                  placeholder="e.g. Q1 launch / 6 weeks"
-                  className="w-full bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 py-2.5 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
-                />
+                <div>
+                  <label
+                    htmlFor="timeline"
+                    className="label text-xs block mb-1.5 whitespace-nowrap"
+                    style={{ color: "var(--text)" }}
+                  >
+                    Timeline <span className="text-[var(--text-2)] font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="timeline"
+                    name="timeline"
+                    value={formData.timeline}
+                    onChange={handleChange}
+                    placeholder="e.g. Q1 launch / 6 weeks"
+                    className="w-full h-11 bg-[var(--bg)] border border-[var(--ht-border-strong)] px-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
               </div>
             </div>
           )}
