@@ -141,30 +141,72 @@ ${data.message}
         // Send a styled HafTech acknowledgment reply to the visitor (non-blocking)
         const isCall = (data.projectType || "").toLowerCase().includes("call booking");
         const ackSubject = isCall
-          ? "We received your call request — HafTech"
-          : "We received your message — HafTech";
+          ? "We've Received Your Call Request — HafTech"
+          : "We've Received Your Message — HafTech";
         const ackHtml = `
-          <div style="font-family: Georgia, serif; background: #faf9f6; color: #1b222a; padding: 32px 20px;">
-            <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e0da; border-top: 3px solid #344c68; padding: 28px;">
-              <p style="font-family: monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #344c68; margin: 0 0 12px;">HafTech Studio · Lagos, Nigeria</p>
-              <h1 style="font-size: 24px; font-weight: 500; margin: 0 0 12px; color: #1b222a;">Hello ${data.name},</h1>
-              <p style="font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.65; color: #47515c; margin: 0 0 16px;">
-                ${
-                  isCall
-                    ? "Thank you for requesting a discovery call with HafTech. We have received your preferred session details and will confirm your slot shortly."
-                    : "Thank you for reaching out to HafTech. Your message has been received by our engineering team, and we will review your details and get back to you as soon as possible."
-                }
-              </p>
-              <div style="background: #faf9f6; border: 1px solid #e2e0da; padding: 14px 16px; margin: 0 0 18px; font-family: system-ui, sans-serif; font-size: 13px; color: #47515c;">
-                <p style="margin: 0 0 6px;"><strong>Topic:</strong> ${data.projectType ?? "General Enquiry"}</p>
-                ${data.timeline ? `<p style="margin: 0 0 6px;"><strong>Timeline / Slot:</strong> ${data.timeline}</p>` : ""}
-                <p style="margin: 0;"><strong>Your note:</strong> ${data.message.slice(0, 260)}${data.message.length > 260 ? "…" : ""}</p>
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f5f7; color: #1b222a; padding: 32px 16px;">
+            <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e5ea; border-radius: 8px; overflow: hidden;">
+              <div style="padding: 20px 28px; border-bottom: 1px solid #eaecf0; display: flex; align-items: center; justify-content: space-between;">
+                <img src="https://haftech.site/brand/haftech-logo.webp" alt="HafTech" height="22" style="height: 22px; width: auto; display: block;" />
+                <span style="font-family: monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #667085;">NOTIFICATION | ACKNOWLEDGEMENT</span>
               </div>
-              <p style="font-family: system-ui, sans-serif; font-size: 13px; color: #47515c; margin: 0;">
-                Warm regards,<br />
-                <strong>Faruq from HafTech</strong><br />
-                <a href="https://haftech.site" style="color: #344c68; text-decoration: none;">haftech.site</a> · <a href="mailto:haftechhq@gmail.com" style="color: #344c68; text-decoration: none;">haftechhq@gmail.com</a>
-              </p>
+
+              <div style="padding: 32px 28px 24px;">
+                <div style="text-align: center; margin-bottom: 24px;">
+                  <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 6px; color: #1b222a; letter-spacing: -0.02em;">
+                    ${isCall ? "We've Received Your Call Request!" : "We've Received Your Message!"}
+                  </h1>
+                  <p style="font-size: 14px; color: #52606d; margin: 0;">
+                    Thank you for reaching out to HafTech.
+                  </p>
+                </div>
+
+                <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 12px;">
+                  Hi ${data.name},
+                </p>
+                <p style="font-size: 14px; line-height: 1.65; color: #334155; margin: 0 0 20px;">
+                  Thanks for contacting us. This is Faruq from the HafTech team. We wanted to let you know that your ${isCall ? "call request" : "message"} safely landed in our inbox! We&apos;re already reviewing your details and will get back to you with a thoughtful response shortly (usually within 24 hours).
+                </p>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 16px; margin: 0 0 24px;">
+                  <p style="font-size: 13px; font-weight: 600; color: #1e293b; margin: 0 0 6px;">What happens next?</p>
+                  <p style="font-size: 12px; color: #475569; margin: 0;">
+                    1. Reviewing details &nbsp;·&nbsp; 2. Crafting response &nbsp;·&nbsp; 3. Getting back to you
+                  </p>
+                </div>
+
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 24px;">
+                  <tr>
+                    <td style="padding-right: 12px; vertical-align: middle;">
+                      <img src="https://haftech.site/brand/founder-portrait.jpg" alt="Faruq" width="44" height="44" style="width: 44px; height: 44px; border-radius: 999px; object-fit: cover; display: block; border: 1px solid #cbd5e1;" />
+                    </td>
+                    <td style="vertical-align: middle;">
+                      <p style="font-size: 12px; color: #64748b; margin: 0 0 2px;">Warmly,</p>
+                      <p style="font-size: 14px; font-weight: 700; color: #1b222a; margin: 0 0 2px;">Faruq</p>
+                      <p style="font-size: 12px; color: #475569; margin: 0;">HafTech Team · <a href="mailto:hello@haftech.site" style="color: #344c68; text-decoration: none;">hello@haftech.site</a></p>
+                    </td>
+                  </tr>
+                </table>
+
+                <div style="text-align: center;">
+                  <a href="https://haftech.site" style="display: inline-block; background: #344c68; color: #faf9f6; font-size: 13px; font-weight: 600; text-decoration: none; padding: 11px 24px; border-radius: 4px;">
+                    Visit HafTech
+                  </a>
+                </div>
+              </div>
+
+              <div style="padding: 16px 28px 22px; border-top: 1px solid #eaecf0; text-align: center;">
+                <p style="font-size: 11px; color: #64748b; margin: 0 0 6px;">
+                  <a href="https://haftech.site" style="color: #344c68; text-decoration: none;">Our Website</a>
+                  &nbsp;|&nbsp;
+                  <a href="https://haftech.site/contact" style="color: #344c68; text-decoration: none;">Contact</a>
+                  &nbsp;|&nbsp;
+                  <a href="https://haftech.site/privacy" style="color: #344c68; text-decoration: none;">Privacy Policy</a>
+                </p>
+                <p style="font-size: 11px; color: #94a3b8; margin: 0;">
+                  © ${new Date().getFullYear()} HafTech. You received this email because you sent an inquiry via our contact form.
+                </p>
+              </div>
             </div>
           </div>
         `.trim();
@@ -182,7 +224,7 @@ ${data.message}
             reply_to: "haftechhq@gmail.com",
             subject: ackSubject,
             html: ackHtml,
-            text: `Hello ${data.name},\n\nThank you for reaching out to HafTech. We received your ${isCall ? "call request" : "message"} and will get back to you as soon as possible.\n\nWarm regards,\nFaruq from HafTech\nhttps://haftech.site`,
+            text: `Hi ${data.name},\n\nThanks for contacting us. This is Faruq from the HafTech team. We received your ${isCall ? "call request" : "message"} and will get back to you shortly (usually within 24 hours).\n\nWhat happens next?\n1. Reviewing details · 2. Crafting response · 3. Getting back to you\n\nWarmly,\nFaruq\nHafTech Team · hello@haftech.site\nhttps://haftech.site`,
           }),
         }).catch((err) => {
           console.warn("[Resend Ack Skipped]", err);
