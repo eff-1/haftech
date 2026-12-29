@@ -14,7 +14,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function ContactPage() {
-  const directEmail = process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com";
+  const directEmail =
+    (process.env.CONTACT_TO_EMAIL || "haftechhq@gmail.com")
+      .split(",")[0]
+      ?.trim() || "haftechhq@gmail.com";
 
   return (
     <div className="wrap section">
